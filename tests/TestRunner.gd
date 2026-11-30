@@ -60,9 +60,9 @@ func run_all(filters: PackedStringArray) -> int:
 			if not name.begins_with("test_"):
 				continue
 			tests += 1
-			case.before_each()
+			await case.before_each()
 			await case.call(name)
-			case.after_each()
+			await case.after_each()
 			var errs := case.take_failures()
 			if errs.is_empty():
 				print("OK    ", name)

@@ -119,6 +119,12 @@ func _update_prompt() -> void:
 		prompt.text = Game.keys("E · " + objects[k].get("label", "Examiner")) if objects.has(k) else Game.keys("E · Parler")
 
 func _unhandled_input(e: InputEvent) -> void:
+	if cards_on:
+		# Cartons plein écran : on peut les passer, mais pas ouvrir une pause cachée dessous.
+		if e.is_action_pressed("ui_accept") or e.is_action_pressed("interact") or e.is_action_pressed("jump"):
+			_card_skip = true
+			get_viewport().set_input_as_handled()
+		return
 	if e.is_action_pressed("pause") and not dialogue.active:
 		paused = not paused; pause_box.visible = paused
 		pause_box.get_meta("aide").text = Game.keys("Échap : reprendre     Q : revenir au titre")

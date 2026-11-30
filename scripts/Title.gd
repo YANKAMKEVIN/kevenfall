@@ -87,7 +87,10 @@ func _set_menu(list: Array) -> void:
 		var l := Game.label(e, 34 if list.size() <= 4 else (26 if list.size() <= 6 else 19), Color.WHITE, Game.font_bold, 10)
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		menu_box.add_child(l); items.append(l)
-	menu_box.position.y = -230 if list.size() <= 3 else (-370 if list.size() <= 8 else -455)
+	# Décalage depuis le bas de l'écran (ancrage CENTER_BOTTOM) : régler position.y une fois
+	# l'écran ouvert la prenait pour une coordonnée absolue et le menu sortait par le haut.
+	menu_box.offset_top = -230.0 if list.size() <= 3 else (-370.0 if list.size() <= 8 else -455.0)
+	menu_box.offset_bottom = menu_box.offset_top + 150.0
 	menu_box.add_theme_constant_override("separation", 10 if list.size() <= 8 else 1)
 	if is_inside_tree(): _refresh()
 

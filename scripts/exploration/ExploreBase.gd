@@ -70,6 +70,8 @@ func _blocked_x() -> float: return INF   # limite droite temporaire
 
 var art_layer: CanvasLayer
 var choice_active := false
+var cards_on := false     # cartons de texte plein écran affichés (title_cards)
+var _card_skip := false   # Entrée pendant un carton : passer au suivant
 var choice_i := 0
 var _toasts := 0
 

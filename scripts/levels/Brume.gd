@@ -23,7 +23,7 @@ func _config() -> Dictionary:
 		"npcs": [{"id": "ilo", "tex": "sprite_ilo", "h": 175.0, "x": 560.0, "face": -1, "native": -1}],
 		"music": "music_explore",
 		"revelins": 6,
-		"hint": "← →  marcher     Espace  sauter     X  Foudre (dissipe les Spectres)     E  parler",
+		"hint": "← →  marcher     Espace  sauter     X  Foudre (dissipe les Spectres)     E  parler     Échap  pause",
 		"shards": [
 			{"id": "s1", "pos": Vector2(1550, 330), "text": "Je rêve que je nage entre les étoiles. Quand je me retourne, la brume me suit comme une traîne. Les petits humains l'appellent la mer."},
 			{"id": "s2", "pos": Vector2(2715, 330), "text": "Les chanteurs du temple venaient chaque soir. Ils ne chantaient pas pour m'endormir. Ils chantaient pour que je n'entende pas qu'ils savaient."},

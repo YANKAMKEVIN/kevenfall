@@ -1,4 +1,4 @@
-# Kevenfall · v1.1.0 · Le jeu complet
+# Kevenfall · v1.1.1 · Le jeu complet
 
 Les trois actes et les trois fins (environ une heure et demie, 11 chapitres) du jeu original **Kevenfall**, fait avec **Godot 4.3**.
 L'écran titre propose « Nouvelle partie » et « Chapitres » pour reprendre directement au chapitre voulu.
@@ -21,6 +21,7 @@ Sur Mac, en ligne de commande : `godot --path <ce dossier>`
 | Choisir dans les menus | ↑ ↓ (← → pour la cible) | croix |
 | Annuler la cible | Échap | |
 | Pause (exploration) | Échap | Start (B pour revenir au titre) |
+| Passer un carton de texte (ouverture des actes) | Entrée, E ou Espace | A |
 
 ## Les chapitres
 ### Acte I · L'Oiseau d'Orage
@@ -86,7 +87,7 @@ Le numéro est dans `project.godot` (`application/config/version`), lu par `Game
 ## Tests
 ```bash
 tools/check.sh                                   # taille des fichiers, import, chargement des scripts, tests unitaires
-godot --headless --path . -- --unit              # tests unitaires seuls (--unit=save,story pour filtrer)
+godot --headless --path . -- --unit              # tests unitaires et de scènes (--unit=save,scene pour filtrer)
 tools/parcours.sh --fin=accord                   # le robot joue les 11 chapitres sans rendu (~20 s)
 tools/parcours.sh --eveiller --fin=reveil        # … une autre fin
 GODOT=godot tools/ci.sh --final                  # partie avec rendu et captures (écran virtuel)
@@ -95,4 +96,12 @@ GODOT=godot tools/ci.sh --final                  # partie avec rendu et captures
 
 Les avertissements GDScript qui signalent de vrais défauts (variable inutilisée ou masquée, code inatteignable…) sont bloquants (`project.godot`, section `[debug]`).
 
+Les **tests de scènes** (`tests/unit/test_scene_*.gd`, base `tests/SceneCase.gd`) ouvrent les vrais écrans sous un faux enchaîneur (`tests/FakeMain.gd`, qui note les changements d'écran au lieu de les faire) : écran titre (menus, Continuer, Chapitres), les 11 chapitres (construction, marche, pause clavier et manette, invites, éclats), les 9 combats (mise en place, menu et cible, victoire et défaite vers le bon écran), la boîte de dialogue et la fin de l'acte I. Sans rendu, les polices ne sont pas mesurées comme à l'écran : la mise en page fine se relit sur les captures du robot.
+
 La CI GitHub (`.github/workflows/tests.yml`) bloque une PR si une de ces étapes échoue : vérifications et tests unitaires, puis trois parcours complets (une par fin : l'Accord, le Long Sommeil, le Réveil). La partie avec captures d'écran se lance à la main (onglet Actions, case « captures »).
+
+## À décider par Kevin
+Ces points ne sont pas des bugs ; ils demandent un choix de ta part, rien n'a été changé :
+- **Export web et mobile** : il n'y a pas encore de préréglage d'export (`export_presets.cfg`). Pour le web, Godot 4.3 sait exporter sans fils d'exécution (option « Thread Support » décochée), ce qui évite d'avoir à régler les en-têtes COOP/COEP sur l'hébergeur (GitHub Pages ne les permet pas). Pour Android ou iOS, il faudrait d'abord des **commandes tactiles** (le jeu n'en a aucune aujourd'hui : clavier et manette seulement), puis un compte développeur et des clés de signature.
+- **Protection de la branche `main`** (GitHub › Settings › Branches) : exiger les contrôles « Vérifications et tests unitaires » et les trois « Parcours (…) » avant toute fusion.
+- **Pause en combat** : la pause n'existe qu'en exploration ; en combat, Échap annule seulement le choix de la cible et on ne peut pas revenir au titre (la mise en arrière-plan de la fenêtre, elle, met bien le combat en pause).
