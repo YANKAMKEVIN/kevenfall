@@ -97,7 +97,7 @@ func _refresh_hint() -> void:
 		_hint_src = hint_lbl.text
 	_hint_out = Game.keys(_hint_src)
 	hint_lbl.text = _hint_out
-	hint_box.visible = not dialogue.active and not choice_active
+	hint_box.visible = aide_clavier and not dialogue.active and not choice_active
 
 func _update_prompt() -> void:
 	_refresh_hint()
@@ -137,7 +137,8 @@ func _unhandled_input(e: InputEvent) -> void:
 		return
 	if paused:
 		# Q au clavier, B à la manette (sinon impossible de quitter sans clavier)
-		if (e is InputEventKey and e.pressed and e.physical_keycode == KEY_Q) or (e is InputEventJoypadButton and e.pressed and e.button_index == JOY_BUTTON_B):
+		# Au doigt : le bouton « titre » de la pause envoie ui_cancel.
+		if (e is InputEventKey and e.pressed and e.physical_keycode == KEY_Q) or (e is InputEventJoypadButton and e.pressed and e.button_index == JOY_BUTTON_B) or (e is InputEventAction and e.is_action_pressed("ui_cancel")):
 			paused = false; main.goto("title")
 		return
 	if busy or dialogue.active: return

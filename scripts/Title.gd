@@ -86,6 +86,8 @@ func _set_menu(list: Array) -> void:
 	for e in list:
 		var l := Game.label(e, 34 if list.size() <= 4 else (26 if list.size() <= 6 else 19), Color.WHITE, Game.font_bold, 10)
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		l.mouse_filter = Control.MOUSE_FILTER_STOP
+		l.gui_input.connect(_tap.bind(items.size()))
 		menu_box.add_child(l); items.append(l)
 	# Décalage depuis le bas de l'écran (ancrage CENTER_BOTTOM) : régler position.y une fois
 	# l'écran ouvert la prenait pour une coordonnée absolue et le menu sortait par le haut.
@@ -111,8 +113,21 @@ func _process(delta: float) -> void:
 		sky_mat.set_shader_parameter("flash", 1.0)
 		Game.sfx("thunder", -10.0, randf_range(0.85, 1.1))
 
+## Sur téléphone et tablette, pas de « Quitter » (on quitte par le système, comme toute appli).
 func _main_menu() -> Array:
-	return MAIN_MENU_SAVE if not Game.read_save().is_empty() else MAIN_MENU
+	var m: Array = MAIN_MENU_SAVE if not Game.read_save().is_empty() else MAIN_MENU
+	return m.filter(func(e: String) -> bool: return e != "Quitter") if OS.has_feature("mobile") else m
+
+## Retour d'Android sur le menu principal : l'appli se ferme (ailleurs, le retour revient en arrière).
+func peut_quitter() -> bool:
+	return entries != CHAPTERS
+
+## Au doigt (ou à la souris) : toucher un choix le sélectionne et le valide.
+func _tap(ev: InputEvent, i: int) -> void:
+	if ready_input and TouchControls.tape(ev) and i < items.size():
+		sel = i; _refresh()
+		Game.sfx("confirm", -4.0)
+		_valider()
 
 func _unhandled_input(e: InputEvent) -> void:
 	if not ready_input: return
@@ -124,31 +139,34 @@ func _unhandled_input(e: InputEvent) -> void:
 		Game.sfx("cancel", -6.0); _set_menu(_main_menu())
 	elif e.is_action_pressed("ui_accept") or e.is_action_pressed("interact"):
 		Game.sfx("confirm", -4.0)
-		var choice: String = entries[sel]
-		if choice == "Chapitres":
-			_set_menu(CHAPTERS); return
-		if choice == "Retour":
-			_set_menu(_main_menu()); return
-		if choice == "Quitter":
-			get_tree().quit(); return
-		if choice == "Continuer":
-			var at := Game.load_game()
-			if at != "":
-				ready_input = false
-				main.goto("explore", {"level": at}); return
-		ready_input = false
-		Game.reset()
-		var lvl := "Village"
-		if choice.begins_with("I · 2"): lvl = "Convoi"
-		elif choice.begins_with("I · 3"): lvl = "Pont"
-		elif choice.begins_with("II · 4"): lvl = "Centre"
-		elif choice.begins_with("II · 5"): lvl = "Mines"
-		elif choice.begins_with("II · 6"): lvl = "Reve"
-		elif choice.begins_with("II · 7"): lvl = "Effondrement"
-		elif choice.begins_with("III · 8"): lvl = "Brume"
-		elif choice.begins_with("III · 9"): lvl = "Temple"
-		elif choice.begins_with("III · 10"): lvl = "Flotte"
-		elif choice.begins_with("III · 11"): lvl = "ReveCommun"
-		# Nouvelle partie : on écrase la sauvegarde. Chapitres : simple rejeu, la sauvegarde
-		# n'est réécrite qu'au chapitre suivant.
-		main.goto("explore", {"level": lvl, "nosave": choice != "Nouvelle partie"})
+		_valider()
+
+func _valider() -> void:
+	var choice: String = entries[sel]
+	if choice == "Chapitres":
+		_set_menu(CHAPTERS); return
+	if choice == "Retour":
+		_set_menu(_main_menu()); return
+	if choice == "Quitter":
+		get_tree().quit(); return
+	if choice == "Continuer":
+		var at := Game.load_game()
+		if at != "":
+			ready_input = false
+			main.goto("explore", {"level": at}); return
+	ready_input = false
+	Game.reset()
+	var lvl := "Village"
+	if choice.begins_with("I · 2"): lvl = "Convoi"
+	elif choice.begins_with("I · 3"): lvl = "Pont"
+	elif choice.begins_with("II · 4"): lvl = "Centre"
+	elif choice.begins_with("II · 5"): lvl = "Mines"
+	elif choice.begins_with("II · 6"): lvl = "Reve"
+	elif choice.begins_with("II · 7"): lvl = "Effondrement"
+	elif choice.begins_with("III · 8"): lvl = "Brume"
+	elif choice.begins_with("III · 9"): lvl = "Temple"
+	elif choice.begins_with("III · 10"): lvl = "Flotte"
+	elif choice.begins_with("III · 11"): lvl = "ReveCommun"
+	# Nouvelle partie : on écrase la sauvegarde. Chapitres : simple rejeu, la sauvegarde
+	# n'est réécrite qu'au chapitre suivant.
+	main.goto("explore", {"level": lvl, "nosave": choice != "Nouvelle partie"})

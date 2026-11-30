@@ -292,8 +292,11 @@ func _open_menu(h: Dictionary) -> void:
 		cmds.append({"id": "combo3", "label": "✦ RÊVE COMMUN  (Foudre + Pierre + Brume)", "desc": "La jauge commune est pleine : les rêves des trois titans frappent ensemble."})
 	cmds.append({"id": "defend", "label": "Défense", "desc": "Réduit les dégâts de moitié et regagne 3 points de Rêve."})
 	for c in menu_box.get_children(): c.queue_free()
-	for c in cmds:
+	for i in cmds.size():
+		var c: Dictionary = cmds[i]
 		var l := Game.label(c.label, 21 if cmds.size() > 4 else 22, Color.WHITE, Game.font_bold, 4)
+		l.mouse_filter = Control.MOUSE_FILTER_STOP   # au doigt : toucher une commande la choisit (Battle._tap_cmd)
+		l.gui_input.connect(Callable(self, "_tap_cmd").bind(i))
 		menu_box.add_child(l)
 		c.node = l
 	menu_panel.size.y = 70 + 30 * cmds.size()

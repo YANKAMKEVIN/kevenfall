@@ -71,3 +71,14 @@ func test_bruitage_quand_tout_est_occupe() -> void:
 	assert_eq(Game._sfx[0].volume_db, -3.0, "et à son volume")
 	for p in Game._sfx:
 		p.stop(); p.pitch_scale = 1.0
+
+
+## L'APK Android porte la même version que le jeu (nom affiché et numéro croissant pour les mises à jour).
+func test_version_android() -> void:
+	var cfg := ConfigFile.new()
+	assert_eq(cfg.load("res://export_presets.cfg"), OK, "export_presets.cfg se lit")
+	var v := Game.version()
+	assert_eq(cfg.get_value("preset.0.options", "version/name"), v, "version/name = version du jeu")
+	var p := v.split(".")
+	assert_eq(cfg.get_value("preset.0.options", "version/code"), int(p[0]) * 10000 + int(p[1]) * 100 + int(p[2]), "version/code = majeur*10000 + mineur*100 + correctif")
+	assert_eq(cfg.get_value("preset.0.options", "package/unique_name"), "dev.kevin.kevenfall", "identifiant du paquet stable (sinon pas de mise à jour par-dessus)")

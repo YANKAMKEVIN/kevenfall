@@ -79,20 +79,14 @@ func _unhandled_input(e: InputEvent) -> void:
 		elif e.is_action_pressed("ui_up"):
 			cmd_i = (cmd_i - 1 + cmds.size()) % cmds.size(); Game.sfx("select", -8.0); _menu_refresh()
 		elif e.is_action_pressed("ui_accept") or e.is_action_pressed("interact"):
-			var c: Dictionary = cmds[cmd_i]
-			if not _can_use(c):
-				Game.sfx("cancel", -6.0); return
-			Game.sfx("confirm", -6.0)
-			pending_cmd = c.id
-			pending = c
-			match c.id:
-				"attack", "eclair", "arc", "tempete":
-					_start_target(_alive(enemies))
-				"garde":
-					_start_target(_alive(heroes).filter(func(x): return x != cur))
-				_:
-					_execute(pending_cmd, null)
+			_valider_cmd()
 	elif state == "target":
+		if TouchControls.tape(e):
+			var i := cible_touchee(e.position)
+			if i >= 0:
+				tgt_i = i; Game.sfx("confirm", -6.0)
+				_execute(pending_cmd, targets[tgt_i])
+			return
 		if e.is_action_pressed("ui_right") or e.is_action_pressed("ui_down"):
 			tgt_i = (tgt_i + 1) % targets.size(); Game.sfx("select", -8.0)
 		elif e.is_action_pressed("ui_left") or e.is_action_pressed("ui_up"):
@@ -102,3 +96,42 @@ func _unhandled_input(e: InputEvent) -> void:
 			_execute(pending_cmd, targets[tgt_i])
 		elif e.is_action_pressed("ui_cancel") or e.is_action_pressed("pause"):
 			Game.sfx("cancel", -6.0); state = "menu"; menu_panel.visible = true
+
+func _valider_cmd() -> void:
+	var c: Dictionary = cmds[cmd_i]
+	if not _can_use(c):
+		Game.sfx("cancel", -6.0); return
+	Game.sfx("confirm", -6.0)
+	pending_cmd = c.id
+	pending = c
+	match c.id:
+		"attack", "eclair", "arc", "tempete":
+			_start_target(_alive(enemies))
+		"garde":
+			_start_target(_alive(heroes).filter(func(x): return x != cur))
+		_:
+			_execute(pending_cmd, null)
+
+# ------------------------------------------------------------------ au doigt
+## Toucher une commande du menu la choisit et la valide.
+func _tap_cmd(e: InputEvent, i: int) -> void:
+	if state == "menu" and TouchControls.tape(e) and i < cmds.size():
+		cmd_i = i; _menu_refresh()
+		_valider_cmd()
+
+## Cible sous le doigt (position dans la vue), ou -1 : le corps de chaque cible, des pieds à la tête.
+func cible_touchee(p: Vector2) -> int:
+	var best := -1
+	var best_d := INF
+	for i in targets.size():
+		var f: Dictionary = targets[i]
+		var pied: Vector2 = f.actor.get_global_transform_with_canvas().origin
+		var h: float = _height(f)
+		var dx := absf(p.x - pied.x)
+		if dx < 110.0 and p.y > pied.y - h - 30.0 and p.y < pied.y + 40.0 and dx < best_d:
+			best = i; best_d = dx
+	return best
+
+## Le bouton « annuler » au doigt ne sert qu'au choix de la cible (le menu se touche directement).
+func annulable() -> bool:
+	return state == "target"
