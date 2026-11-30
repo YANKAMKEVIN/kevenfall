@@ -227,3 +227,33 @@ func test_debris_au_bout_de_la_passerelle_renvoie_sans_lancer_le_noyau() -> void
 	assert_false(ex.reached, "touché : le Noyau ne se réveille pas")
 	await seconds(0.7)
 	assert_eq(ex.player.position.x, 3250.0, "retour au dernier passage sûr")
+
+
+func test_les_cartes_d_un_choix_suivent_leur_texte() -> void:
+	# Bug corrigé (relu sur les captures) : à 300 px fixes, la fin de la Berceuse (choix du
+	# Serpent) et de l'Accord (dernier choix) débordait sous le bord de la carte. Les cartes
+	# prennent maintenant la hauteur du plus long texte. (Sans rendu, les polices ne sont pas
+	# mesurées comme à l'écran : on vérifie la règle de mise en page, l'effet se relit sur
+	# les captures.)
+	var court := "Un texte court."
+	var long := "Chanter une dernière fois la vieille berceuse, mais sans mentir. Le Serpent replonge dans son rêve.\n\nNouveau Kevrê d'Ilo :\nBerceuse (soin de l'équipe, endort les jauges ennemies)."
+	for texte in [court, long]:
+		var ex := await _chapter("Temple")
+		var opts := [{"title": "A", "col": Color.WHITE, "text": court}, {"title": "B", "col": Color.WHITE, "text": texte}]
+		ex.busy = true
+		ex.choose("Question ?", opts)
+		await frames(3)
+		var panels: Array = ex.find_children("*", "Panel", true, false).filter(func(p: Panel) -> bool: return not p.is_queued_for_deletion() and p.get_parent() is CanvasLayer and (p.get_parent() as CanvasLayer).layer == 55)
+		assert_eq(panels.size(), 2, "deux cartes affichées")
+		var h: float = panels[0].size.y
+		assert_eq(panels[1].size.y, h, "les cartes ont la même hauteur")
+		var text: Label = panels[1].get_child(1)
+		var text_h := text.get_line_count() * (text.get_line_height() + text.get_theme_constant("line_spacing"))
+		assert_true(h >= minf(400.0, 86.0 + text_h + 30.0), "la carte suit son texte (%d px pour %d px de texte)" % [h, text_h])
+		assert_between(h, 300.0, 400.0, "entre 300 et 400 px")
+		var hint: Label = panels[0].get_parent().get_children().filter(func(n: Node) -> bool: return n is Label).back()
+		assert_true(hint.position.y >= panels[0].position.y + h, "l'aide passe sous les cartes")
+		await physics(2)
+		assert_false(ex.hint_box.visible, "l'aide du chapitre se cache sous le choix (elle restait visible en bas)")
+		ex.queue_free()
+		await frames(2)

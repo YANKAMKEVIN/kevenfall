@@ -97,7 +97,7 @@ func _refresh_hint() -> void:
 		_hint_src = hint_lbl.text
 	_hint_out = Game.keys(_hint_src)
 	hint_lbl.text = _hint_out
-	hint_box.visible = not dialogue.active
+	hint_box.visible = not dialogue.active and not choice_active
 
 func _update_prompt() -> void:
 	_refresh_hint()
