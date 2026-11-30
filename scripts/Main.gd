@@ -58,7 +58,22 @@ func flash(col: Color, dur := 0.35) -> void:
 ## ou la liste des chapitres, annule ; sur le menu principal du titre, ferme l'appli.
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
-		retour()
+		print("KEVENFALL retour (notification)")
+		_retour_une_fois()
+
+## Selon les versions d'Android, le retour arrive aussi (ou seulement) comme touche « Back ».
+func _input(ev: InputEvent) -> void:
+	if ev is InputEventKey and ev.pressed and not ev.echo and ev.keycode == KEY_BACK:
+		print("KEVENFALL retour (touche)")
+		_retour_une_fois()
+
+var _retour_image := -1
+func _retour_une_fois() -> void:
+	var image := Engine.get_process_frames()
+	if image - _retour_image < 10:
+		return   # la notification et la touche d'un même appui : un seul retour
+	_retour_image = image
+	retour()
 
 func retour() -> void:
 	if current and current.has_method("peut_quitter") and current.peut_quitter():
