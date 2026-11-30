@@ -106,6 +106,32 @@ func test_pas_de_pause_pendant_un_dialogue() -> void:
 	assert_true(ex.hint_box.visible, "elle revient après")
 
 
+func test_pas_de_pause_pendant_une_cinematique() -> void:
+	# Bug corrigé : Échap pendant une attente mise en scène ouvrait la pause, mais la
+	# cinématique continuait derrière ; son dialogue s'affichait par-dessus « PAUSE » et
+	# Échap ne refermait plus la pause tant que ce dialogue durait.
+	var ex := await _chapter("Village")
+	ex._finale()
+	await physics(2)
+	assert_true(ex.busy, "la cinématique de fin du chapitre a commencé")
+	tap(ex, "pause")
+	assert_false(ex.paused, "Échap pendant la cinématique : pas de pause")
+	assert_false(ex.pause_box.visible, "ni de panneau")
+	key(ex, KEY_Q)
+	assert_eq(main.calls.size(), 0, "Q ne ramène pas au titre au milieu de la cinématique")
+
+
+func test_pause_revient_quand_le_joueur_a_la_main() -> void:
+	var ex := await _chapter("Pont")
+	ex.say([["gamin", "Une réplique de test."]])
+	await physics(3)
+	await _skip_dialogues(ex)
+	await physics(3)
+	assert_false(ex.busy, "le joueur a de nouveau la main")
+	tap(ex, "pause")
+	assert_true(ex.paused, "la pause s'ouvre de nouveau")
+
+
 func test_invite_pres_d_un_personnage() -> void:
 	var ex := await _chapter("Village")
 	var sauge: Node2D = ex.npcs["sauge"]

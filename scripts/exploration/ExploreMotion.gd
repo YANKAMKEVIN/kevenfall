@@ -126,6 +126,11 @@ func _unhandled_input(e: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 		return
 	if e.is_action_pressed("pause") and not dialogue.active:
+		# Pas de pause pendant une cinématique (marche scriptée, illustration, choix) : elle
+		# continuait derrière le panneau, son dialogue s'ouvrait par-dessus « PAUSE » et Échap
+		# ne refermait plus rien. La pause s'ouvre dès que le joueur a la main.
+		if not paused and (busy or choice_active):
+			return
 		paused = not paused; pause_box.visible = paused
 		pause_box.get_meta("aide").text = Game.keys("Échap : reprendre     Q : revenir au titre")
 		Game.sfx("select", -8.0)
