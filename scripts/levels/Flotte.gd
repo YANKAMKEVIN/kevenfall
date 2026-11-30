@@ -58,6 +58,7 @@ func _tick(delta: float) -> void:
 			fx.ring(Vector2(s.x, GROUND_Y - 20), Color(1.0, 0.5, 0.3), 90.0, 0.4)
 			if absf(player.position.x - s.x) < 55.0 and player.position.y > GROUND_Y - 120.0:
 				_hit_shot()
+				return   # renvoyé au dernier abri : ni second impact ni arrivée au bout dans la même image
 		if s.t < -0.4: shots.erase(s)
 	if not reached and player.position.x > 3950.0 and on_ground:
 		reached = true

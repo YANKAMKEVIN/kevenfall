@@ -201,3 +201,29 @@ func test_carte_de_fin_a_la_manette() -> void:
 	assert_has(texts, "A pour continuer", "à la manette, la carte de fin dit « A pour continuer »")
 	assert_false(texts.has("Entrée pour continuer"), "et plus « Entrée »")
 	Game.pad = was
+
+
+func test_tir_de_canon_au_bout_du_pont_renvoie_sans_lancer_orsane() -> void:
+	# Bug corrigé : un tir qui touchait la Soldate dans l'image même où elle atteignait le
+	# vaisseau amiral lançait à la fois le retour à l'abri et la rencontre avec Orsane.
+	var ex := await _chapter("Flotte")
+	ex.next_shot = 99.0
+	ex.player.position = Vector2(3960.0, ex.GROUND_Y)
+	ex.shots = [{"x": 3960.0, "t": 0.001, "done": false}]
+	await physics(2)
+	assert_false(ex.reached, "touchée : la rencontre avec Orsane n'est pas lancée")
+	await seconds(0.7)
+	assert_eq(ex.player.position.x, 3000.0, "retour au dernier abri")
+	assert_false(ex.busy, "le joueur reprend la main")
+
+
+func test_debris_au_bout_de_la_passerelle_renvoie_sans_lancer_le_noyau() -> void:
+	var ex := await _chapter("Effondrement")
+	ex.tess_done = true
+	ex.next_debris = 99.0
+	ex.player.position = Vector2(4070.0, ex.GROUND_Y)
+	ex.debris = [{"x": 4070.0, "t": 0.001, "fallen": false}]
+	await physics(2)
+	assert_false(ex.reached, "touché : le Noyau ne se réveille pas")
+	await seconds(0.7)
+	assert_eq(ex.player.position.x, 3250.0, "retour au dernier passage sûr")

@@ -94,6 +94,7 @@ func _tick(delta: float) -> void:
 			fx.sparks(Vector2(d.x, GROUND_Y - 20), Color(1.0, 0.6, 0.3), 14)
 			if absf(player.position.x - d.x) < 55.0 and player.position.y > GROUND_Y - 120.0:
 				_hit_by_debris()
+				return   # renvoyé au dernier abri : ni second impact ni arrivée au bout dans la même image
 		if d.t < -0.4:
 			debris.erase(d)
 	if not reached and player.position.x > 4060.0 and on_ground:
