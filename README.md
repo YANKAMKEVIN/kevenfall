@@ -1,4 +1,4 @@
-# Kevenfall · v1.1.2 · Le jeu complet
+# Kevenfall · v1.2.0 · Le jeu complet
 
 Les trois actes et les trois fins (environ une heure et demie, 11 chapitres) du jeu original **Kevenfall**, fait avec **Godot 4.3**.
 L'écran titre propose « Nouvelle partie » et « Chapitres » pour reprendre directement au chapitre voulu.
@@ -22,6 +22,18 @@ Sur Mac, en ligne de commande : `godot --path <ce dossier>`
 | Annuler la cible | Échap | |
 | Pause (exploration, quand on a la main : pas pendant un dialogue ni une cinématique) | Échap | Start (B pour revenir au titre) |
 | Passer un carton de texte (ouverture des actes) | Entrée, E ou Espace | A |
+
+Au doigt (téléphone, tablette) : en exploration, flèches en bas à gauche (↓ pour se cacher), saut, Foudre et action en bas à droite, pause en haut au milieu (en pause, le bouton maison ramène au titre). En combat, on touche directement la commande puis l'ennemi visé (✕ pour annuler le choix de la cible). Dans les menus : croix, ✓ pour valider, ✕ pour revenir ; on peut aussi toucher un choix de l'écran titre. Le bouton retour d'Android revient en arrière (pause, chapitres, cible) et ferme l'appli depuis le menu principal. Les boutons restent hors de l'encoche et de la barre d'accueil.
+
+## L'appli Android
+Chaque fusion dans `main` publie l'APK : **https://github.com/yankamkevin/kevenfall/releases/latest/download/kevenfall.apk**
+(sur le téléphone : ouvrir le lien, télécharger, ouvrir le fichier et autoriser l'installation).
+
+- Export Godot sans Gradle (`export_presets.cfg`, préréglage « Android ») : arm64 et x86_64, plein écran immersif, paysage. Tests et outils exclus de l'APK.
+- `mobile/export_android.sh` exporte en local (templates 4.3 vérifiés par empreinte ; `ANDROID_HOME` et `JAVA_HOME` requis).
+- `mobile/test_android.sh` essaie l'APK sur un émulateur ou un téléphone branché : lancement, arrière-plan et reprise, bouton retour. La CI (`.github/workflows/android.yml`) le lance sur un Pixel 7 émulé.
+- Signature : une fois, sur ton Mac, `bash mobile/creer-cle.sh` range la clé de Kevin dans les secrets du dépôt. Sans elle, l'APK est signé avec une clé jetable (il faudra désinstaller l'ancien à chaque version).
+- Le numéro de version de l'APK suit `project.godot` (test `test_version_android`) : penser à mettre à jour `version/name` et `version/code` dans `export_presets.cfg`.
 
 ## Les chapitres
 ### Acte I · L'Oiseau d'Orage
