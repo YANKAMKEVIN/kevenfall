@@ -62,6 +62,7 @@ func _notification(what: int) -> void:
 
 func retour() -> void:
 	if current and current.has_method("peut_quitter") and current.peut_quitter():
+		print("KEVENFALL retour : quitte")
 		get_tree().quit()
 	elif current and "paused" in current:
 		TouchControls.appui("pause")
