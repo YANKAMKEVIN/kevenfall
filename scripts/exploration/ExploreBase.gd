@@ -35,6 +35,7 @@ var hud: CanvasLayer
 var hud_shards: Label
 var hint_lbl: Label
 var hint_box: Control
+var aide_clavier := true   # faux au doigt (TouchControls) : l'aide au clavier en bas est masquée
 var _hint_src := ""
 var _hint_out := ""
 var sky_mat: ShaderMaterial

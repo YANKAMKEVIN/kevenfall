@@ -81,6 +81,18 @@ func test_pause_clavier_et_retour_au_titre() -> void:
 	assert_false(ex.paused, "la pause est levée en quittant")
 
 
+## Au doigt : le bouton « titre » de la pause envoie ui_cancel ; hors pause, ui_cancel ne quitte pas.
+func test_pause_au_doigt_retour_au_titre() -> void:
+	var ex := await _chapter("Mines")
+	tap(ex, "ui_cancel")
+	assert_ne(main.last()[0], "title", "hors pause, annuler ne quitte pas le chapitre")
+	tap(ex, "pause")
+	assert_true(ex.paused, "bouton pause : pause")
+	tap(ex, "ui_cancel")
+	assert_eq(main.last()[0], "title", "bouton titre en pause : retour au titre")
+	assert_false(ex.paused, "la pause est levée en quittant")
+
+
 func test_pause_a_la_manette() -> void:
 	var ex := await _chapter("Convoi")
 	var was := Game.pad
