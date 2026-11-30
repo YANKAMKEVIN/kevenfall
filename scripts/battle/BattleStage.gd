@@ -157,7 +157,9 @@ func _build_ui() -> void:
 	if Game.flags.get("niv3", false) and heroes.size() == 3:
 		commun_lbl = Game.label("✦ Rêve Commun", 20, Game.GOLD, Game.font_title, 8)
 		commun_lbl.position = Vector2(28, party.position.y - 40); ui.add_child(commun_lbl)
-		commun_bar = Bar.new(); commun_bar.position = Vector2(200, party.position.y - 28); commun_bar.size2 = Vector2(300, 10)
+		# la jauge commence après le titre (elle en recouvrait la fin à l'écran)
+		var bar_x := maxf(200.0, commun_lbl.position.x + commun_lbl.get_minimum_size().x + 12.0)
+		commun_bar = Bar.new(); commun_bar.position = Vector2(bar_x, party.position.y - 28); commun_bar.size2 = Vector2(300, 10)
 		commun_bar.col = Game.GOLD; commun_bar.gauge = true; ui.add_child(commun_bar)
 	menu_panel = Panel.new(); menu_panel.add_theme_stylebox_override("panel", _panel_style(0.95))
 	menu_panel.position = Vector2(800, 520); menu_panel.size = Vector2(456, 184); menu_panel.visible = false

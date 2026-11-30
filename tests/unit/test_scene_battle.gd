@@ -139,3 +139,15 @@ func test_defaite_relance_le_meme_combat() -> void:
 	assert_eq(b.state, "end", "plus de héros debout : combat fini")
 	assert_true(await _wait_goto(), "Entrée après la défaite")
 	assert_eq(main.last(), ["battle", {"encounter": "mines"}], "le même combat recommence")
+
+
+func test_jauge_du_reve_commun_apres_son_titre() -> void:
+	# Relu sur les captures : la jauge du Rêve Commun recouvrait la fin de son titre.
+	Game.reset()
+	Game.flags["niv3"] = true
+	var b := await _battle("cauchemar")
+	assert_true(b.commun_bar != null, "au niveau 3, la jauge du Rêve Commun est affichée")
+	var fin_titre: float = b.commun_lbl.position.x + b.commun_lbl.get_minimum_size().x
+	assert_true(b.commun_bar.position.x >= fin_titre, "elle commence après son titre (%d >= %d)" % [b.commun_bar.position.x, fin_titre])
+	assert_true(b.commun_bar.position.x + b.commun_bar.size2.x <= 1280.0, "et tient dans l'écran")
+	Engine.time_scale = 1.0
