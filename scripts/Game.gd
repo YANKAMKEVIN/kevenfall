@@ -189,16 +189,24 @@ func sfx(name: String, vol_db := 0.0, pitch := 1.0) -> void:
 	for p in _sfx:
 		if not p.playing:
 			p.stream = _stream(name); p.volume_db = vol_db; p.pitch_scale = pitch; p.play(); return
-	_sfx[0].stream = _stream(name); _sfx[0].volume_db = vol_db; _sfx[0].play()
+	_sfx[0].stream = _stream(name); _sfx[0].volume_db = vol_db; _sfx[0].pitch_scale = pitch; _sfx[0].play()
 
+var _music_tw: Tween
+
+## Lance une musique en fondu (ou, avec "", l'éteint en fondu). Un fondu en cours est
+## interrompu : sinon le fondu de sortie arrêtait la musique lancée juste après lui.
 func music(name: String, vol_db := -8.0) -> void:
+	if _music_tw:
+		_music_tw.kill()
 	if name == "":
-		var tw := create_tween(); tw.tween_property(music_player, "volume_db", -60.0, 1.0)
-		tw.tween_callback(music_player.stop); return
+		_music_tw = create_tween(); _music_tw.tween_property(music_player, "volume_db", -60.0, 1.0)
+		_music_tw.tween_callback(music_player.stop); return
 	var s := _stream(name, true)
-	if music_player.stream == s and music_player.playing: return
+	if music_player.stream == s and music_player.playing:
+		_music_tw = create_tween(); _music_tw.tween_property(music_player, "volume_db", vol_db, 0.5)
+		return
 	music_player.stream = s; music_player.volume_db = -40.0; music_player.play()
-	create_tween().tween_property(music_player, "volume_db", vol_db, 1.5)
+	_music_tw = create_tween(); _music_tw.tween_property(music_player, "volume_db", vol_db, 1.5)
 
 func ambience(on: bool) -> void:
 	if on:

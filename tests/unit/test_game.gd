@@ -46,3 +46,28 @@ func test_pas_de_pause_sans_fenetre() -> void:
 	Game.set_background(true)
 	assert_false(tree.paused, "sans fenêtre (robot, tests), pas de pause")
 	Game.bg_pause_enabled = was
+
+
+func test_musique_relancee_pendant_un_fondu() -> void:
+	# Bug corrigé : le fondu de sortie (music("")) arrêtait le lecteur à sa fin, même si une
+	# nouvelle musique avait été lancée entre-temps (début de combat moins d'une seconde après).
+	await tree.create_timer(0.3).timeout   # le vrai écran titre (lancé avec les tests) a choisi sa musique
+	Game.music("music_explore")
+	Game.music("")
+	Game.music("music_battle", -6.0)
+	await tree.create_timer(1.3).timeout
+	assert_true(Game.music_player.playing, "la musique du combat joue toujours après le fondu")
+	assert_true(Game.music_player.stream == Game._stream("music_battle", true), "c'est bien elle")
+	Game.music("")
+	await tree.create_timer(1.2).timeout
+	assert_false(Game.music_player.playing, "un fondu seul arrête bien la musique")
+
+
+func test_bruitage_quand_tout_est_occupe() -> void:
+	for p in Game._sfx:
+		p.stream = Game._stream("blip"); p.pitch_scale = 2.0; p.play()
+	Game.sfx("confirm", -3.0)
+	assert_eq(Game._sfx[0].pitch_scale, 1.0, "le lecteur repris joue à sa hauteur normale (pas celle du son d'avant)")
+	assert_eq(Game._sfx[0].volume_db, -3.0, "et à son volume")
+	for p in Game._sfx:
+		p.stop(); p.pitch_scale = 1.0
