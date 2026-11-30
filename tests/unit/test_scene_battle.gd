@@ -43,6 +43,29 @@ func _wait_goto(limit := 900) -> bool:
 	return false
 
 
+
+## Bug corrigé : le conseil du début de combat (au centre, en haut) cachait le nom et la vie
+## du Spectre ancien et du Cauchemar Commun.
+func test_le_conseil_ne_cache_aucun_ennemi() -> void:
+	for enc: String in Story.AFTER_BATTLE:
+		Game.reset()
+		var b := await _battle(enc)
+		await frames(2)
+		assert_true(b.tip_box != null, "%s : un conseil est affiché" % enc)
+		var tip := Rect2(b.tip_box.position, b.tip_box.size)
+		for e in b.enemies:
+			var box: Control = b.rows[e.id].box
+			var w := 170.0
+			for c in box.get_children():
+				if c is Label:
+					w = maxf(w, (c as Label).get_minimum_size().x)
+			var r := Rect2(box.position, Vector2(w, 60))
+			assert_false(tip.intersects(r), "%s : le conseil ne cache pas %s" % [enc, e.name])
+			assert_true(Rect2(0, 0, 1280, 720).encloses(r), "%s : l'étiquette de %s est dans l'écran" % [enc, e.name])
+		b.queue_free()
+		await frames(2)
+		Engine.time_scale = 1.0
+
 func test_chaque_rencontre_se_met_en_place() -> void:
 	for enc: String in Story.AFTER_BATTLE:
 		Game.reset()
@@ -116,3 +139,15 @@ func test_defaite_relance_le_meme_combat() -> void:
 	assert_eq(b.state, "end", "plus de héros debout : combat fini")
 	assert_true(await _wait_goto(), "Entrée après la défaite")
 	assert_eq(main.last(), ["battle", {"encounter": "mines"}], "le même combat recommence")
+
+
+func test_jauge_du_reve_commun_apres_son_titre() -> void:
+	# Relu sur les captures : la jauge du Rêve Commun recouvrait la fin de son titre.
+	Game.reset()
+	Game.flags["niv3"] = true
+	var b := await _battle("cauchemar")
+	assert_true(b.commun_bar != null, "au niveau 3, la jauge du Rêve Commun est affichée")
+	var fin_titre: float = b.commun_lbl.position.x + b.commun_lbl.get_minimum_size().x
+	assert_true(b.commun_bar.position.x >= fin_titre, "elle commence après son titre (%d >= %d)" % [b.commun_bar.position.x, fin_titre])
+	assert_true(b.commun_bar.position.x + b.commun_bar.size2.x <= 1280.0, "et tient dans l'écran")
+	Engine.time_scale = 1.0

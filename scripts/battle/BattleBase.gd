@@ -310,9 +310,14 @@ func _show_banner(text: String, hold: float) -> void:
 func _hide_banner() -> void:
 	create_tween().tween_property(banner, "modulate:a", 0.0, 0.3)
 
+var tip_box: Panel   # conseil affiché au début du combat
+
+## Conseil du début de combat, en haut à gauche : au centre, il cachait le nom et les jauges
+## des grands ennemis (Spectre ancien, Cauchemar Commun), dont les étiquettes montent jusque-là.
 func _tip(text: String) -> void:
 	var p := Panel.new(); p.add_theme_stylebox_override("panel", _panel_style(0.85))
-	p.position = Vector2(340, 96); p.size = Vector2(600, 64)
+	p.position = Vector2(40, 96); p.size = Vector2(600, 64)
+	tip_box = p
 	var l := Game.label(text, 17, Color(0.9, 0.95, 1.0), Game.font_body)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; l.position = Vector2(16, 8); l.size = Vector2(568, 50)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

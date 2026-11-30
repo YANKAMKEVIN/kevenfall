@@ -57,7 +57,14 @@ func _ready() -> void:
 	panel.offset_left = 60; panel.offset_right = -60; panel.offset_top = -200; panel.offset_bottom = -26
 	root.add_child(panel)
 	name_lbl = Game.label("", 26, Color.WHITE, Game.font_title, 8)
-	name_lbl.position = Vector2(30, -22)
+	# Le nom est posé sur un onglet de la couleur du cadre : le bord du cadre le barrait.
+	var tab := StyleBoxFlat.new()
+	tab.bg_color = sb.bg_color; tab.border_color = sb.border_color
+	tab.set_border_width_all(2); tab.border_width_bottom = 0
+	tab.corner_radius_top_left = 10; tab.corner_radius_top_right = 10
+	tab.content_margin_left = 14; tab.content_margin_right = 14; tab.content_margin_top = 2; tab.content_margin_bottom = 7
+	name_lbl.add_theme_stylebox_override("normal", tab)
+	name_lbl.position = Vector2(24, -38)
 	panel.add_child(name_lbl)
 	text_lbl = RichTextLabel.new()
 	text_lbl.bbcode_enabled = true; text_lbl.scroll_active = false

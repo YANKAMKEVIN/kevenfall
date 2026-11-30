@@ -123,6 +123,7 @@ func choose(question: String, options: Array) -> int:
 	var cards: Array = []
 	var w := 420.0 if options.size() <= 2 else 370.0
 	var gap := 60.0 if options.size() <= 2 else 30.0
+	var text_size := 19 if options.size() <= 2 else 18
 	var x0 := 640.0 - (options.size() * w + (options.size() - 1) * gap) / 2.0
 	for i in options.size():
 		var o: Dictionary = options[i]
@@ -131,19 +132,24 @@ func choose(question: String, options: Array) -> int:
 		sb.border_color = o.col; sb.set_border_width_all(2); sb.set_corner_radius_all(14)
 		sb.shadow_color = Color(o.col.r, o.col.g, o.col.b, 0.4); sb.shadow_size = 0
 		p.add_theme_stylebox_override("panel", sb)
-		p.position = Vector2(x0 + i * (w + gap), 230); p.size = Vector2(w, 300)
-		p.pivot_offset = p.size / 2.0
+		p.position = Vector2(x0 + i * (w + gap), 230)
 		c.add_child(p)
 		var t1 := Game.label(o.title, 40, o.col, Game.font_title, 10)
 		t1.position = Vector2(0, 24); t1.size = Vector2(w, 50); t1.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; p.add_child(t1)
-		var t2 := Game.label(o.text, 19, Color(0.88, 0.92, 1.0), Game.font_body, 4)
+		var t2 := Game.label(o.text, text_size, Color(0.88, 0.92, 1.0), Game.font_body, 4)
 		t2.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		t2.custom_minimum_size = Vector2(w - 52, 0)
-		t2.position = Vector2(26, 90); t2.size = Vector2(w - 52, 200)
+		t2.position = Vector2(26, 86); t2.size = Vector2(w - 52, 200)
 		t2.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; p.add_child(t2)
-		cards.append({"p": p, "sb": sb})
-	var hint := Game.label("← →  choisir     Entrée  confirmer", 18, Color(1, 1, 1, 0.7), Game.font_body, 6)
-	hint.set_anchors_preset(Control.PRESET_CENTER_TOP); hint.position = Vector2(-300, 560); hint.size = Vector2(600, 30)
+		cards.append({"p": p, "sb": sb, "text": t2})
+	# Les cartes prennent la hauteur du plus long texte : à 300 px fixes, la fin de la Berceuse
+	# (choix du Serpent) et de l'Accord (dernier choix) débordait sous le bord de la carte.
+	var card_h := choice_card_height(cards)
+	for cd in cards:
+		cd.p.size = Vector2(w, card_h); cd.p.pivot_offset = cd.p.size / 2.0
+		cd.text.size.y = card_h - 100.0
+	var hint := Game.label(Game.keys("← →  choisir     Entrée  confirmer"), 18, Color(1, 1, 1, 0.7), Game.font_body, 6)
+	hint.set_anchors_preset(Control.PRESET_CENTER_TOP); hint.position = Vector2(-300, 230 + card_h + 28); hint.size = Vector2(600, 30)
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; c.add_child(hint)
 	await wait(0.4)
 	while true:
@@ -169,6 +175,14 @@ func choose(question: String, options: Array) -> int:
 	c.queue_free()
 	choice_active = false
 	return choice_i
+
+## Hauteur commune des cartes d'un choix : titre, texte le plus long, marge (300 px au moins).
+static func choice_card_height(cards: Array) -> float:
+	var text_h := 0.0
+	for cd in cards:
+		var t2: Label = cd.text
+		text_h = maxf(text_h, t2.get_line_count() * (t2.get_line_height() + t2.get_theme_constant("line_spacing")))
+	return clampf(86.0 + text_h + 30.0, 300.0, 400.0)
 
 func toast(text: String, col := Color.WHITE) -> void:
 	var l := Game.label(text, 24, col, Game.font_bold, 8)

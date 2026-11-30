@@ -1,4 +1,4 @@
-# Kevenfall · v1.1.1 · Le jeu complet
+# Kevenfall · v1.1.2 · Le jeu complet
 
 Les trois actes et les trois fins (environ une heure et demie, 11 chapitres) du jeu original **Kevenfall**, fait avec **Godot 4.3**.
 L'écran titre propose « Nouvelle partie » et « Chapitres » pour reprendre directement au chapitre voulu.
@@ -20,7 +20,7 @@ Sur Mac, en ligne de commande : `godot --path <ce dossier>`
 | Se cacher derrière une caisse (chapitre 2) | ↓ ou S | croix bas |
 | Choisir dans les menus | ↑ ↓ (← → pour la cible) | croix |
 | Annuler la cible | Échap | |
-| Pause (exploration) | Échap | Start (B pour revenir au titre) |
+| Pause (exploration, quand on a la main : pas pendant un dialogue ni une cinématique) | Échap | Start (B pour revenir au titre) |
 | Passer un carton de texte (ouverture des actes) | Entrée, E ou Espace | A |
 
 ## Les chapitres
@@ -104,4 +104,6 @@ La CI GitHub (`.github/workflows/tests.yml`) bloque une PR si une de ces étapes
 Ces points ne sont pas des bugs ; ils demandent un choix de ta part, rien n'a été changé :
 - **Export web et mobile** : il n'y a pas encore de préréglage d'export (`export_presets.cfg`). Pour le web, Godot 4.3 sait exporter sans fils d'exécution (option « Thread Support » décochée), ce qui évite d'avoir à régler les en-têtes COOP/COEP sur l'hébergeur (GitHub Pages ne les permet pas). Pour Android ou iOS, il faudrait d'abord des **commandes tactiles** (le jeu n'en a aucune aujourd'hui : clavier et manette seulement), puis un compte développeur et des clés de signature.
 - **Protection de la branche `main`** (GitHub › Settings › Branches) : exiger les contrôles « Vérifications et tests unitaires » et les trois « Parcours (…) » avant toute fusion.
+- **Pause pendant les cinématiques** : la pause ne s'ouvre que quand le joueur a la main (elle laissait la scène continuer derrière le panneau). Faire vraiment geler une cinématique (minuteries et animations comprises) est possible, mais c'est un choix de confort à trancher.
+- **Sous-titre de l'écran titre** : « L'Oiseau d'Orage · La Tortue-Montagne » ne cite que les deux premiers actes ; le Serpent des Marées (acte III) n'y figure pas. Texte du jeu, donc inchangé.
 - **Pause en combat** : la pause n'existe qu'en exploration ; en combat, Échap annule seulement le choix de la cible et on ne peut pas revenir au titre (la mise en arrière-plan de la fenêtre, elle, met bien le combat en pause).
