@@ -18,11 +18,16 @@ func title_cards(texts: Array) -> void:
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	cards.add_child(l)
+	cards_on = true
 	for s in texts:
-		l.text = s; l.modulate.a = 0.0
+		l.text = s; l.modulate.a = 0.0; _card_skip = false
 		var tw := create_tween(); tw.tween_property(l, "modulate:a", 1.0, 0.8)
 		tw.tween_interval(2.2); tw.tween_property(l, "modulate:a", 0.0, 0.6)
-		await tw.finished
+		# Entrée (ou A, E, Espace) passe au carton suivant : utile pour qui rejoue un chapitre.
+		while tw.is_running() and not _card_skip:
+			await get_tree().process_frame
+		tw.kill()
+	cards_on = false
 	var tw2 := create_tween(); tw2.tween_property(bgc, "color:a", 0.0, 1.2)
 	await tw2.finished
 	cards.queue_free()
@@ -59,7 +64,7 @@ func end_card(big: String, sub: String, lines: Array, back_to_title := true) -> 
 	var items := [[big, 84, Game.GOLD, Game.font_title], [sub, 30, Color(0.9, 0.93, 1.0), Game.font_title], [" ", 10, Color.WHITE, Game.font_body]]
 	for l in lines: items.append([l, 22, Game.CYAN, Game.font_body])
 	items.append([" ", 10, Color.WHITE, Game.font_body])
-	items.append(["Entrée pour continuer", 20, Color(1, 1, 1, 0.75), Game.font_body])
+	items.append([Game.keys("Entrée pour continuer"), 20, Color(1, 1, 1, 0.75), Game.font_body])  # « A pour continuer » à la manette
 	for it in items:
 		var lb := Game.label(it[0], it[1], it[2], it[3], 10)
 		lb.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

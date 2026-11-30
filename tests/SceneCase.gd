@@ -24,6 +24,9 @@ func before_each() -> void:
 
 
 func after_each() -> void:
+	Engine.time_scale = 1.0   # un test accéléré qui échoue en route ne ralentit pas les suivants
+	for a in ["ui_accept", "move_right", "move_left", "jump"]:
+		Input.action_release(a)
 	if is_instance_valid(main):
 		main.queue_free()
 	main = null
@@ -49,6 +52,14 @@ func open(path: String, args := {}) -> Node:
 func frames(n: int) -> void:
 	for i in n:
 		await tree.process_frame
+
+
+## Images de physique : le déplacement, les invites et l'aide des chapitres vivent dans
+## _physics_process (60 par seconde), alors que les images d'affichage défilent bien plus
+## vite sans rendu.
+func physics(n: int) -> void:
+	for i in n:
+		await tree.physics_frame
 
 
 func seconds(s: float) -> void:

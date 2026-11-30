@@ -33,7 +33,7 @@ func _config() -> Dictionary:
 			["reve_rochers", 3200.0, 90.0, 1], ["reve_arbre", 3400.0, 250.0, 0], ["reve_arche", 4200.0, 330.0, 0]],
 		"music": "music_explore",
 		"revelins": 10,
-		"hint": "← →  marcher     Espace  sauter     X  Foudre (rallume les lanternes)     E  parler",
+		"hint": "← →  marcher     Espace  sauter     X  Foudre (rallume les lanternes)     E  parler     Échap  pause",
 		"shards": [
 			{"id": "t1", "pos": Vector2(1575, 330), "text": "Avant la ville, il y avait une forêt sur mon dos. Les arbres chantaient quand je nageais. Je ne nage plus depuis si longtemps."},
 			{"id": "t2", "pos": Vector2(3900, 420), "text": "Les petits humains creusent. Chaque coup est une piqûre. Je ne leur en veux pas. Je voudrais seulement qu'ils m'entendent."},
