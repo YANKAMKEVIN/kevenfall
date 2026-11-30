@@ -29,6 +29,7 @@ func _build_scene() -> void:
 			world.add_child(deck)
 	var fog := ColorRect.new(); fog_mat = ShaderMaterial.new(); fog_mat.shader = load("res://shaders/fog.gdshader")
 	fog_mat.set_shader_parameter("density", 0.45); fog_mat.set_shader_parameter("tint", Color(0.55, 0.4, 0.85))
+	fog_mat.set_shader_parameter("edge_fade", 0.3)  # la bande commence au milieu de l'écran : sans fondu, une arête verticale se voyait
 	fog.material = fog_mat; fog.position = Vector2(600, 300); fog.size = Vector2(760, 300)
 	world.add_child(fog)
 	glow = Fx.new(); glow.z_index = 8
