@@ -5,7 +5,7 @@
 # Usage : mobile/test_android.sh build/kevenfall.apk [version]
 set -euo pipefail
 cd "$(dirname "$0")/.."
-APK="${1:?chemin de l'APK}"
+APK="${1:?chemin du fichier APK manquant}"
 V_PROJET=$(sed -n 's/^config\/version="\(.*\)"/\1/p' project.godot)
 V="${2:-$V_PROJET}"
 PKG=dev.kevin.kevenfall
