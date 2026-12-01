@@ -27,6 +27,12 @@ plantage() {
   fi
   return 1
 }
+premier_plan() {   # activité au premier plan : topResumedActivity (le focus de fenêtre reste souvent au lanceur sur l'émulateur), repli sur mCurrentFocus
+  local a
+  a=$(adb shell dumpsys activity activities 2>/dev/null | grep -m1 topResumedActivity | tr -d '\r' || true)
+  [ -n "$a" ] || a=$(adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d '\r' || true)
+  echo "$a"
+}
 cycle() {   # ce qu'Android a fait de l'activité du jeu (création, relance, rotation, focus)
   adb logcat -d 2>/dev/null | grep -E "ActivityTaskManager|ActivityManager|WindowManager|GodotApp|Displayed" | grep -E "$PKG|GodotApp" | head -40 || true
 }
@@ -71,7 +77,7 @@ vivant || echec "l'appli n'a pas survécu au passage en arrière-plan"
 plantage && echec "plantage au retour de l'arrière-plan"
 echo "OK arrière-plan et reprise"
 
-# Un toucher sur l'écran titre (premier choix du menu) ne doit rien casser.
+# Un toucher au milieu de l'écran titre (le décor, sous le logo) ne doit rien casser.
 taille=$(adb shell wm size | tr -dc '0-9x\n' | tail -1)
 adb shell input tap $(( ${taille%x*} / 2 )) $(( ${taille#*x} / 2 )) || true
 sleep 4
@@ -87,12 +93,12 @@ adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 >/dev/null
 attendre 180 "KEVENFALL natif prêt v$V" || echec "relance impossible"
 sleep 8
 # Le premier retour peut être pris par Android (avertissement du plein écran immersif) : jusqu'à 3 essais.
-echo "Premier plan : $(adb shell dumpsys window | grep -m1 mCurrentFocus | tr -d '\r')"
+echo "Premier plan : $(premier_plan)"
 recu=0
 for essai in 1 2 3; do
   adb shell input keyevent KEYCODE_BACK
   if attendre 10 "KEVENFALL retour : quitte"; then recu=1; break; fi
-  echo "retour n°$essai non reçu ; premier plan : $(adb shell dumpsys window | grep -m1 mCurrentFocus | tr -d '\r')"
+  echo "retour n°$essai non reçu ; premier plan : $(premier_plan)"
 done
 [ $recu = 1 ] || echec "le bouton retour n'est pas arrivé au jeu (menu titre)"
 sleep 4

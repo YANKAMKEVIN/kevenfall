@@ -116,12 +116,14 @@ func _update_prompt() -> void:
 	prompt.position = get_viewport().get_canvas_transform() * anchor - Vector2(120, 0) + Vector2(0, sin(t * 4.0) * 4.0)
 	if k != _prompt_k or Game.pad != _prompt_pad:
 		_prompt_k = k; _prompt_pad = Game.pad
-		prompt.text = Game.keys("E · " + objects[k].get("label", "Examiner")) if objects.has(k) else Game.keys("E · Parler")
+		# Au doigt, l'invite reprend le symbole du bouton d'action (◎) au lieu de la touche E.
+		var touche := "E · " if aide_clavier else "◎ "
+		prompt.text = Game.keys(touche + objects[k].get("label", "Examiner")) if objects.has(k) else Game.keys(touche + "Parler")
 
 func _unhandled_input(e: InputEvent) -> void:
 	if cards_on:
 		# Cartons plein écran : on peut les passer, mais pas ouvrir une pause cachée dessous.
-		if e.is_action_pressed("ui_accept") or e.is_action_pressed("interact") or e.is_action_pressed("jump"):
+		if e.is_action_pressed("ui_accept") or e.is_action_pressed("interact") or e.is_action_pressed("jump") or TouchControls.tape(e):
 			_card_skip = true
 			get_viewport().set_input_as_handled()
 		return

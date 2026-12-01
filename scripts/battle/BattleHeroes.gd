@@ -201,6 +201,7 @@ func _bolt_at(target: Dictionary) -> void:
 	await get_tree().create_timer(0.25).timeout
 
 func _combo(key: String, a: Dictionary, b: Dictionary) -> void:
+	combos_faits += 1
 	var c: Dictionary = COMBOS[key]
 	ready_q.erase(a); ready_q.erase(b)
 	for id in c.cost: _f(id).pr -= c.cost[id]
@@ -215,6 +216,7 @@ func _combo(key: String, a: Dictionary, b: Dictionary) -> void:
 	a.atb = 0.0; b.atb = 0.0
 
 func _combo3() -> void:
+	combos_faits += 1
 	var g: Dictionary = _f("gamin"); var s: Dictionary = _f("soldate"); var i: Dictionary = _f("ilo")
 	commun = 0.0
 	for h in heroes:

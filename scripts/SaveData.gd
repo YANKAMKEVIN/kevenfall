@@ -11,8 +11,9 @@ extends RefCounted
 ## - v2 : drapeaux de progression interne aux chapitres acceptés (rod0..2 au village,
 ##   crystal0..4 dans les mines : en v1 ils rendaient la sauvegarde illisible dès le
 ##   chapitre 2), version du jeu qui a écrit le fichier (game_version).
+## - v3 : premier geste guidé déjà fait (guide_done) : la main fantôme du chapitre 1 ne revient pas.
 
-const VERSION := 2
+const VERSION := 3
 
 ## Taille maximale d'un fichier de sauvegarde lu (une vraie sauvegarde fait < 1 Ko).
 const MAX_BYTES := 64 * 1024
@@ -35,7 +36,7 @@ const SHARDS_MAX := 13
 
 
 ## Photographie de la partie au début d'un chapitre.
-static func make(level: String, shards: int, shards_taken: Dictionary, talked_soldate: bool, flags: Dictionary, game_version := "") -> Dictionary:
+static func make(level: String, shards: int, shards_taken: Dictionary, talked_soldate: bool, flags: Dictionary, game_version := "", guide_done := false) -> Dictionary:
 	var taken: Array[String] = []
 	for k: Variant in shards_taken.keys():
 		taken.append(str(k))
@@ -48,6 +49,7 @@ static func make(level: String, shards: int, shards_taken: Dictionary, talked_so
 		"shards_taken": taken,
 		"talked_soldate": talked_soldate,
 		"flags": flags.duplicate(true),
+		"guide_done": guide_done,
 	}
 
 
@@ -77,7 +79,9 @@ static func migrate(d: Dictionary) -> Dictionary:
 		return {}
 	if version == 1:
 		out = _v1_to_v2(out); version = 2
-	# Étapes futures, à chaîner ici : if version == 2: out = _v2_to_v3(out); version = 3
+	if version == 2:
+		out = _v2_to_v3(out); version = 3
+	# Étapes futures, à chaîner ici : if version == 3: out = _v3_to_v4(out); version = 4
 	out["version"] = version
 	# JSON relit les entiers en flottants : on les remet en entiers (seulement s'ils sont entiers).
 	var s: Variant = out.get("shards")
@@ -90,6 +94,13 @@ static func migrate(d: Dictionary) -> Dictionary:
 ## (rod*, crystal*) écrits par la v1 deviennent lisibles sans transformation.
 static func _v1_to_v2(d: Dictionary) -> Dictionary:
 	d["game_version"] = ""
+	return d
+
+
+## v2 -> v3 : une sauvegarde v2 vient d'un joueur qui a déjà joué ; on ne lui remontre pas
+## le premier geste guidé.
+static func _v2_to_v3(d: Dictionary) -> Dictionary:
+	d["guide_done"] = true
 	return d
 
 
@@ -110,6 +121,8 @@ static func is_valid(d: Dictionary) -> bool:
 			return false
 		seen[id] = true
 	if typeof(d.get("talked_soldate")) != TYPE_BOOL:
+		return false
+	if typeof(d.get("guide_done")) != TYPE_BOOL:
 		return false
 	if not (d.get("flags") is Dictionary):
 		return false

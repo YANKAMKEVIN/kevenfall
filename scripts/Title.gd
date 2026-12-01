@@ -7,13 +7,25 @@ var sky: ColorRect
 var sky_mat: ShaderMaterial
 var bg: TextureRect
 var logo: Label
+var sub: Label
+var chap_titre: Label
+## Textes des boutons (lus par les tests) et boutons eux-mêmes, dans l'ordre de `entries`.
 var items: Array[Label] = []
+var boutons: Array[BoutonAction] = []
 var sel := 0
-var menu_box: VBoxContainer
+var menu_root: Control
 var entries: Array = []
 const MAIN_MENU := ["Nouvelle partie", "Chapitres", "Quitter"]
 const MAIN_MENU_SAVE := ["Continuer", "Nouvelle partie", "Chapitres", "Quitter"]
 const CHAPTERS := ["I · 1  Le village des Plumes", "I · 2  Le convoi", "I · 3  Le Pont de l'Oiseau", "II · 4  Le centre d'extraction", "II · 5  Les mines profondes", "II · 6  Le rêve de la Tortue", "II · 7  La Grande Foreuse", "III · 8  La mer de brume", "III · 9  Le dernier temple", "III · 10  La flotte d'Orsane", "III · 11  Le Rêve Commun", "Retour"]
+## Mise en page de l'accueil (pixels de la vue, dont la hauteur vaut 720) : un seul gros bouton
+## d'action centré à 73,5 % de la hauteur, au moins 240 × 52 dp même sur un téléphone couché de
+## 360 dp de haut (1 pixel de la vue = 0,5 dp) ; les autres choix sont des boutons discrets
+## de 44 dp de haut au moins, en dessous.
+const PRINCIPAL := Vector2(500, 104)
+const CENTRE_PRINCIPAL := 0.735
+const DISCRET := Vector2(270, 90)
+const CHAPITRE := Vector2(540, 88)
 var t := 0.0
 var next_flash := 2.0
 var hint: Label
@@ -44,23 +56,27 @@ func _ready() -> void:
 	logo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	logo.set_anchors_preset(Control.PRESET_CENTER_TOP); logo.position = Vector2(-460, 70); logo.size = Vector2(920, 160)
 	add_child(logo)
-	var sub := Game.label("L'Oiseau d'Orage  ·  La Tortue-Montagne", 30, Color(0.85, 0.92, 1.0), Game.font_title, 8)
+	sub = Game.label("L'Oiseau d'Orage  ·  La Tortue-Montagne", 30, Color(0.85, 0.92, 1.0), Game.font_title, 8)
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	sub.set_anchors_preset(Control.PRESET_CENTER_TOP); sub.position = Vector2(-460, 225); sub.size = Vector2(920, 40)
 	add_child(sub)
-	var box := VBoxContainer.new()
-	box.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	box.position = Vector2(-350, -230); box.size = Vector2(700, 150)
-	box.add_theme_constant_override("separation", 10)
-	add_child(box)
-	menu_box = box
+	chap_titre = Game.label("Chapitres", 40, Game.GOLD, Game.font_title, 10)
+	chap_titre.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	chap_titre.set_anchors_preset(Control.PRESET_CENTER_TOP); chap_titre.position = Vector2(-300, 22); chap_titre.size = Vector2(600, 56)
+	chap_titre.visible = false
+	add_child(chap_titre)
+	menu_root = Control.new(); menu_root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	menu_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(menu_root)
 	_set_menu(_main_menu())
-	hint = Game.label(Game.keys("↑ ↓ pour choisir  ·  Entrée pour valider"), 18, Color(0.8, 0.85, 1.0, 0.7), Game.font_body, 6)
-	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	hint.set_anchors_preset(Control.PRESET_CENTER_BOTTOM); hint.position = Vector2(-300, -60); hint.size = Vector2(600, 30)
+	# Aide au clavier, discrète, en haut à gauche (inutile au doigt : tout se touche).
+	hint = Game.label(Game.keys("↑ ↓ pour choisir  ·  Entrée pour valider"), 18, Color(0.85, 0.9, 1.0, 0.85), Game.font_body, 6)
+	hint.position = Vector2(24, 18); hint.size = Vector2(600, 30)
+	hint.visible = not TouchControls.voulues()
 	add_child(hint)
-	var ver := Game.label("Kevenfall · v" + Game.version(), 14, Color(1, 1, 1, 0.4))
-	ver.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT); ver.position = Vector2(-260, -30)
+	var ver := Game.label("Kevenfall · v" + Game.version(), 16, Color(0.85, 0.9, 1.0, 0.8), Game.font_body, 6)
+	ver.set_anchors_preset(Control.PRESET_TOP_RIGHT); ver.position = Vector2(-220, 18); ver.size = Vector2(200, 26)
+	ver.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	add_child(ver)
 	Game.music("music_explore", -6.0)
 	Game.ambience(true)
@@ -80,26 +96,66 @@ func _vignette() -> TextureRect:
 	r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; r.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return r
 
+## Texte affiché sur le bouton d'une entrée (l'entrée elle-même reste l'identifiant du choix).
+func _texte(e: String, i: int) -> String:
+	if i == 0 and e == "Nouvelle partie" and entries != CHAPTERS:
+		return "Jouer"   # nouveau joueur : un seul gros bouton, un seul mot
+	return e
+
+## Sous-titre du bouton « Continuer » : le chapitre où l'on reprend.
+func _sous_texte(e: String) -> String:
+	if e != "Continuer":
+		return ""
+	var i := Story.chapter_index(str(Game.read_save().get("level", "")))
+	return "" if i < 0 else "Chapitre %d · %s" % [i + 1, Story.CHAPTERS[i].title]
+
 func _set_menu(list: Array) -> void:
-	for c in items: c.queue_free()
-	items.clear(); entries = list; sel = 0
-	for e in list:
-		var l := Game.label(e, 34 if list.size() <= 4 else (26 if list.size() <= 6 else 19), Color.WHITE, Game.font_bold, 10)
-		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		l.mouse_filter = Control.MOUSE_FILTER_STOP
-		l.gui_input.connect(_tap.bind(items.size()))
-		menu_box.add_child(l); items.append(l)
-	# Décalage depuis le bas de l'écran (ancrage CENTER_BOTTOM) : régler position.y une fois
-	# l'écran ouvert la prenait pour une coordonnée absolue et le menu sortait par le haut.
-	menu_box.offset_top = -230.0 if list.size() <= 3 else (-370.0 if list.size() <= 8 else -455.0)
-	menu_box.offset_bottom = menu_box.offset_top + 150.0
-	menu_box.add_theme_constant_override("separation", 10 if list.size() <= 8 else 1)
+	for b in boutons: b.queue_free()
+	boutons.clear(); items.clear(); entries = list; sel = 0
+	var chapitres := list == CHAPTERS
+	logo.visible = not chapitres; sub.visible = not chapitres; chap_titre.visible = chapitres
+	for i in list.size():
+		var e: String = list[i]
+		var b: BoutonAction
+		if chapitres:
+			b = BoutonAction.creer(e, false, CHAPITRE, 24)
+		elif i == 0:
+			b = BoutonAction.creer(_texte(e, i), true, PRINCIPAL, 40, _sous_texte(e))
+		else:
+			b = BoutonAction.creer(e, false, DISCRET, 24)
+		b.touche.connect(_toucher.bind(i))
+		menu_root.add_child(b)
+		_placer(b, i, list.size(), chapitres)
+		boutons.append(b); items.append(b.label)
 	if is_inside_tree(): _refresh()
 
+## Place le bouton `i` : ancré au centre horizontal et à une fraction de la hauteur, pour rester
+## à la même place relative quelle que soit la forme de l'écran.
+func _placer(b: BoutonAction, i: int, n: int, chapitres: bool) -> void:
+	var taille: Vector2
+	var centre: Vector2   # décalage du centre depuis l'ancre
+	var ancre_y := CENTRE_PRINCIPAL
+	if chapitres:
+		# deux colonnes de six, sous le titre « Chapitres »
+		taille = CHAPITRE
+		var col := floori(i / 6.0)
+		var ligne := i % 6
+		ancre_y = 0.0
+		centre = Vector2((col - 0.5) * (CHAPITRE.x + 24.0), 96.0 + CHAPITRE.y / 2.0 + ligne * (CHAPITRE.y + 10.0))
+	elif i == 0:
+		taille = PRINCIPAL
+		centre = Vector2.ZERO
+	else:
+		taille = DISCRET
+		var k := n - 1
+		centre = Vector2((i - 1 - (k - 1) / 2.0) * (DISCRET.x + 20.0), PRINCIPAL.y / 2.0 + 12.0 + DISCRET.y / 2.0)
+	b.anchor_left = 0.5; b.anchor_right = 0.5; b.anchor_top = ancre_y; b.anchor_bottom = ancre_y
+	b.offset_left = centre.x - taille.x / 2.0; b.offset_right = centre.x + taille.x / 2.0
+	b.offset_top = centre.y - taille.y / 2.0; b.offset_bottom = centre.y + taille.y / 2.0
+
 func _refresh() -> void:
-	for i in items.size():
-		items[i].text = ("◆  %s  ◆" if i == sel else "%s") % entries[i]
-		items[i].add_theme_color_override("font_color", Game.GOLD if i == sel else Color(1, 1, 1, 0.75))
+	for i in boutons.size():
+		boutons[i].choisi = i == sel
 
 func _process(delta: float) -> void:
 	t += delta
@@ -124,17 +180,24 @@ func peut_quitter() -> bool:
 
 ## Au doigt (ou à la souris) : toucher un choix le sélectionne et le valide.
 func _tap(ev: InputEvent, i: int) -> void:
-	if ready_input and TouchControls.tape(ev) and i < items.size():
+	if TouchControls.tape(ev):
+		_toucher(i)
+
+func _toucher(i: int) -> void:
+	if ready_input and i < items.size():
 		sel = i; _refresh()
 		Game.sfx("confirm", -4.0)
 		_valider()
 
 func _unhandled_input(e: InputEvent) -> void:
 	if not ready_input: return
-	if e.is_action_pressed("ui_down"):
-		sel = (sel + 1) % items.size(); Game.sfx("select", -6.0); _refresh()
-	elif e.is_action_pressed("ui_up"):
-		sel = (sel - 1 + items.size()) % items.size(); Game.sfx("select", -6.0); _refresh()
+	var pas := 0
+	if e.is_action_pressed("ui_down"): pas = 1
+	elif e.is_action_pressed("ui_up"): pas = -1
+	elif e.is_action_pressed("ui_right"): pas = 6 if entries == CHAPTERS else 1   # colonne voisine
+	elif e.is_action_pressed("ui_left"): pas = -6 if entries == CHAPTERS else -1
+	if pas != 0:
+		sel = (sel + pas + items.size() * 6) % items.size(); Game.sfx("select", -6.0); _refresh()
 	elif e.is_action_pressed("ui_cancel") and entries == CHAPTERS:
 		Game.sfx("cancel", -6.0); _set_menu(_main_menu())
 	elif e.is_action_pressed("ui_accept") or e.is_action_pressed("interact"):

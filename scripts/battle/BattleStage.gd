@@ -143,6 +143,11 @@ func _build_fighters() -> void:
 	_f("spectre").float = true
 	_f("gamin").atb = 55.0; _f("soldate").atb = 30.0; _f("golem").atb = 10.0; _f("spectre").atb = 25.0
 
+## Case d'une commande au doigt (pixels de la vue ; 88 de haut = 44 dp sur le plus petit
+## téléphone couché) et écart entre deux cases : deux colonnes dans le panneau de 456 de large.
+const CASE := Vector2(210, 88)
+const CASE_ECART := 8
+
 func _build_ui() -> void:
 	ui = CanvasLayer.new(); ui.layer = 20; add_child(ui)
 	var party := Panel.new(); party.add_theme_stylebox_override("panel", _panel_style())
@@ -164,11 +169,18 @@ func _build_ui() -> void:
 	menu_panel = Panel.new(); menu_panel.add_theme_stylebox_override("panel", _panel_style(0.95))
 	menu_panel.position = Vector2(800, 520); menu_panel.size = Vector2(456, 184); menu_panel.visible = false
 	ui.add_child(menu_panel)
-	menu_box = VBoxContainer.new(); menu_box.position = Vector2(22, 14); menu_box.size = Vector2(410, 120)
-	menu_box.add_theme_constant_override("separation", 2)
+	menu_tactile = args.get("tactile", TouchControls.voulues())
+	if menu_tactile:
+		var g := GridContainer.new(); g.columns = 2
+		g.add_theme_constant_override("h_separation", CASE_ECART); g.add_theme_constant_override("v_separation", CASE_ECART)
+		menu_box = g; menu_box.position = Vector2(14, 12)
+	else:
+		menu_box = VBoxContainer.new(); menu_box.position = Vector2(22, 14); menu_box.size = Vector2(410, 120)
+		menu_box.add_theme_constant_override("separation", 2)
 	menu_panel.add_child(menu_box)
-	menu_desc = Game.label("", 16, Color(0.75, 0.85, 1.0), Game.font_body)
+	menu_desc = Game.label("", 16, Color(0.8, 0.88, 1.0), Game.font_body)
 	menu_desc.position = Vector2(22, 146); menu_desc.size = Vector2(420, 30)
+	menu_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	menu_panel.add_child(menu_desc)
 	banner = Game.label("", 30, Color.WHITE, Game.font_title, 10)
 	banner.set_anchors_preset(Control.PRESET_CENTER_TOP); banner.position = Vector2(-600, 34); banner.size = Vector2(1200, 50)
@@ -294,14 +306,27 @@ func _open_menu(h: Dictionary) -> void:
 	for c in menu_box.get_children(): c.queue_free()
 	for i in cmds.size():
 		var c: Dictionary = cmds[i]
-		var l := Game.label(c.label, 21 if cmds.size() > 4 else 22, Color.WHITE, Game.font_bold, 4)
+		var l := Game.label(c.label, 19 if menu_tactile else (21 if cmds.size() > 4 else 22), Color.WHITE, Game.font_bold, 4)
 		l.mouse_filter = Control.MOUSE_FILTER_STOP   # au doigt : toucher une commande la choisit (Battle._tap_cmd)
 		l.gui_input.connect(Callable(self, "_tap_cmd").bind(i))
+		if menu_tactile:
+			l.custom_minimum_size = CASE
+			l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+			var sb := StyleBoxFlat.new(); sb.bg_color = Color(1, 1, 1, 0.06); sb.set_corner_radius_all(10)
+			sb.content_margin_left = 8; sb.content_margin_right = 6
+			l.add_theme_stylebox_override("normal", sb)
 		menu_box.add_child(l)
 		c.node = l
-	menu_panel.size.y = 70 + 30 * cmds.size()
+	if menu_tactile:
+		var lignes := ceili(cmds.size() / 2.0)
+		menu_panel.size.y = 12 + lignes * CASE.y + (lignes - 1) * CASE_ECART + 64
+		menu_desc.size = Vector2(menu_panel.size.x - 36, 50)
+		menu_desc.position.y = menu_panel.size.y - 58
+	else:
+		menu_panel.size.y = 70 + 30 * cmds.size()
+		menu_desc.position.y = menu_panel.size.y - 38
 	menu_panel.position.y = 704 - menu_panel.size.y
-	menu_desc.position.y = menu_panel.size.y - 38
 	menu_panel.visible = true
 	menu_panel.modulate.a = 0.0
 	create_tween().tween_property(menu_panel, "modulate:a", 1.0, 0.12)
