@@ -2,7 +2,8 @@ extends CanvasLayer
 class_name TouchControls
 ## Commandes au doigt (téléphone, tablette). Deux jeux de boutons aux mêmes places :
 ## - en exploration : flèches à gauche (marcher, se cacher), saut, Foudre et action à droite, pause en haut ;
-## - dans les menus : croix de choix à gauche, valider et annuler à droite ;
+## - dans les menus (fins d'acte, crédits) : croix de choix à gauche, valider et annuler à droite ;
+## - à l'écran titre : rien, ses gros boutons se touchent directement ;
 ## - en combat : on touche directement les commandes et les cibles (« annuler » pendant le choix de la cible).
 ## Chaque bouton est un TouchScreenButton lié à une action du jeu (plusieurs doigts, glisser d'une
 ## flèche à l'autre). Les boutons restent hors de l'encoche, des coins arrondis et de la barre d'accueil.
@@ -166,8 +167,11 @@ func _montrer() -> void:
 	if boutons.is_empty():
 		return
 	var jeu := "jeu" if ecran == "explore" else "menu"
+	# Titre et combat se touchent directement (gros boutons, commandes, cibles) : pas de croix
+	# par-dessus ; en combat, seul « annuler » reste, pendant le choix de la cible.
+	var direct := ecran == "battle" or ecran == "title"
 	for a in boutons:
-		boutons[a].visible = BOUTONS[a][3] == jeu and (ecran != "battle" or (a == "ui_cancel" and _annulable))
+		boutons[a].visible = BOUTONS[a][3] == jeu and (not direct or (a == "ui_cancel" and _annulable))
 	titre.visible = _pause_vue
 	# L'aide au clavier du chapitre (« Espace sauter », « Échap pause »...) ne sert à rien au doigt,
 	# et la croix la cacherait : l'objectif du chapitre, lui, reste affiché en haut.

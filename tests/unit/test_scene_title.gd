@@ -16,7 +16,8 @@ func test_sans_sauvegarde_pas_de_continuer() -> void:
 	var t := await _title()
 	assert_eq(t.entries, t.MAIN_MENU, "menu sans sauvegarde")
 	assert_eq(t.items.size(), 3, "trois entrées affichées")
-	assert_true(t.items[0].text.contains("Nouvelle partie"), "la première entrée est sélectionnée (%s)" % t.items[0].text)
+	# Nouveau joueur : le gros bouton dit simplement « Jouer » (c'est l'entrée « Nouvelle partie »).
+	assert_true(t.items[0].text.contains("Jouer"), "la première entrée est sélectionnée (%s)" % t.items[0].text)
 	assert_true(t.items[0].text.begins_with("◆"), "la sélection est marquée")
 
 
@@ -112,10 +113,12 @@ func test_menus_visibles_dans_l_ecran() -> void:
 			t.sel = t.entries.find("Chapitres"); tap(t, "ui_accept")
 		await frames(2)
 		assert_eq(t.items.size(), t.entries.size(), "menu %s : une ligne par entrée" % menu)
-		# Le haut du menu doit être sous le sous-titre et dans l'écran. (La hauteur des lignes
-		# n'est pas vérifiée ici : sans rendu, les polices ne sont pas mesurées comme à l'écran ;
-		# la capture du robot sert à relire ce point.)
-		var top: float = t.items[0].get_global_rect().position.y
-		assert_between(top, 265.0, vp.y - 100.0, "menu %s : haut du menu sous le sous-titre et dans l'écran" % menu)
-		for it: Label in t.items:
-			assert_true(it.is_visible_in_tree(), "menu %s : « %s » visible" % [menu, it.text])
+		# Menu principal : sous le sous-titre et dans l'écran. Chapitres : deux colonnes de boutons
+		# de 44 dp, qui prennent la place du logo (masqué) et restent dans l'écran.
+		var top: float = t.boutons[0].get_global_rect().position.y
+		assert_between(top, 265.0 if menu == "principal" else 0.0, vp.y - 100.0, "menu %s : haut du menu dans l'écran" % menu)
+		for b: Control in t.boutons:
+			var r: Rect2 = b.get_global_rect()
+			assert_true(b.is_visible_in_tree(), "menu %s : « %s » visible" % [menu, b.label.text])
+			assert_true(Rect2(Vector2.ZERO, vp).encloses(r), "menu %s : « %s » entièrement dans l'écran (%s)" % [menu, b.label.text, r])
+		assert_eq(t.logo.visible, menu == "principal", "menu %s : logo affiché seulement sur l'accueil" % menu)
