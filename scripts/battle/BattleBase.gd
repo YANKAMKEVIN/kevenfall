@@ -50,7 +50,9 @@ var rows := {}
 
 var menu_panel: Panel
 
-var menu_box: VBoxContainer
+var menu_box: Container   # une colonne au clavier, deux colonnes de grosses cases au doigt
+
+var menu_tactile := false   # menu d'action au doigt : cases d'au moins 44 dp
 
 var menu_desc: Label
 
@@ -196,18 +198,6 @@ func _victory() -> void:
 		if h.alive:
 			var tw := create_tween(); tw.tween_property(h.actor, "position:y", h.home.y - 40, 0.2)
 			tw.tween_property(h.actor, "position:y", h.home.y, 0.25).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
-	var layer := CanvasLayer.new(); layer.layer = 40; add_child(layer)
-	var dim := ColorRect.new(); dim.color = Color(0.02, 0.02, 0.06, 0.0); dim.set_anchors_preset(Control.PRESET_FULL_RECT)
-	layer.add_child(dim)
-	create_tween().tween_property(dim, "color:a", 0.6, 0.6)
-	var v := Game.label("VICTOIRE", 96, Game.GOLD, Game.font_title, 16)
-	v.set_anchors_preset(Control.PRESET_CENTER_TOP); v.position = Vector2(-500, 110); v.size = Vector2(1000, 120)
-	v.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.scale = Vector2(1.4, 1.4); v.pivot_offset = Vector2(500, 60)
-	v.add_theme_color_override("font_shadow_color", Color(1, 0.8, 0.3, 0.5)); v.add_theme_constant_override("shadow_outline_size", 30)
-	layer.add_child(v)
-	var tw := create_tween(); tw.tween_property(v, "scale", Vector2.ONE, 0.5).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	var box := VBoxContainer.new(); box.position = Vector2(340, 280); box.size = Vector2(600, 300)
-	box.add_theme_constant_override("separation", 12); layer.add_child(box)
 	var lines := [
 		["⚡  La Foudre du Gamin atteint le niveau 2", Game.GOLD],
 		["◆  La Pierre de la Soldate devient jouable", Game.STONE],
@@ -255,17 +245,14 @@ func _victory() -> void:
 			["⚡  Le Gamin maîtrise la Foudre (niveau 1)", Game.GOLD],
 			["Les Cauchemerles retournent dans les rêves de l'Oiseau.", Color(0.85, 0.88, 1.0)],
 		]
-	await get_tree().create_timer(0.7).timeout
-	for l in lines:
-		var lb := Game.label(l[0], 28 if l[1] != Color(0.85, 0.88, 1.0) else 22, l[1], Game.font_bold, 8)
-		lb.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; lb.modulate.a = 0.0
-		box.add_child(lb)
-		create_tween().tween_property(lb, "modulate:a", 1.0, 0.4)
-		Game.sfx("pickup", -10.0, 1.0 + box.get_child_count() * 0.1)
-		await get_tree().create_timer(0.6).timeout
-	var cont := Game.label(Game.keys("Entrée pour continuer"), 20, Color(1, 1, 1, 0.7), Game.font_body, 6)
-	cont.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; box.add_child(cont)
-	await _wait_accept()
+	var stats := bilan()
+	var lignes_fin := [[Praise.phrase(stats), Color.WHITE, 24]]
+	for l: Array in Praise.ordre(lines):
+		lignes_fin.append([l[0], l[1], 26 if l[1] != Color(0.85, 0.88, 1.0) else 22])
+	lignes_fin.append([Praise.suite(encounter), Color(0.85, 0.92, 1.0), 20])
+	fin = EcranFin.new(); add_child(fin)
+	fin.construire(Praise.titre(stats), Game.GOLD, 84, lignes_fin, "Continuer")
+	await fin.attendre()
 	var next: Dictionary = Story.AFTER_BATTLE.get(encounter, Story.AFTER_BATTLE["pont"])
 	if next.level == "ending":
 		main.goto("ending")
@@ -274,28 +261,34 @@ func _victory() -> void:
 	else:
 		main.goto("explore", {"level": next.level})
 
+var fin: EcranFin       # écran de fin du combat (victoire ou défaite)
+var combos_faits := 0   # attaques combinées lancées pendant le combat (phrase de victoire)
+var conseil := ""       # dernier conseil affiché (rappelé en cas de défaite)
+
+## Bilan du combat pour l'écran de fin (Praise) : durée, PV de l'équipe, héros à terre.
+func bilan() -> Dictionary:
+	var pv := 0
+	var pv_max := 0
+	var ko := 0
+	for h in heroes:
+		pv += maxi(0, h.hp); pv_max += h.max_hp
+		if not h.alive: ko += 1
+	return {"duree": t, "pv": pv, "pv_max": pv_max, "ko": ko, "combos": combos_faits, "graine": int(t * 10.0) + pv}
+
+## Défaite courte : pourquoi (qui tient encore, à combien de PV), le conseil du combat, et on
+## relance en un toucher.
 func _defeat() -> void:
 	Game.music("")
-	var layer := CanvasLayer.new(); layer.layer = 40; add_child(layer)
-	var dim := ColorRect.new(); dim.color = Color(0.02, 0.0, 0.05, 0.0); dim.set_anchors_preset(Control.PRESET_FULL_RECT)
-	layer.add_child(dim)
-	create_tween().tween_property(dim, "color:a", 0.8, 1.0)
-	var v := Game.label("Le rêve vacille...", 64, Color("b08cff"), Game.font_title, 12)
-	v.set_anchors_preset(Control.PRESET_CENTER); v.position = Vector2(-500, -100); v.size = Vector2(1000, 90)
-	v.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; layer.add_child(v)
-	var s := Game.label(Game.keys("Entrée pour réessayer le combat"), 24, Color.WHITE, Game.font_body, 6)
-	s.set_anchors_preset(Control.PRESET_CENTER); s.position = Vector2(-300, 10); s.size = Vector2(600, 40)
-	s.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; layer.add_child(s)
-	await get_tree().create_timer(1.0).timeout
-	await _wait_accept()
+	var fort: Dictionary = {}
+	for e in enemies:
+		if e.alive and (fort.is_empty() or e.hp > fort.hp): fort = e
+	var lignes_fin := [[Praise.pourquoi(fort.get("name", ""), float(fort.get("hp", 0)) / maxf(1.0, float(fort.get("max_hp", 1)))), Color.WHITE, 24]]
+	if conseil != "":
+		lignes_fin.append(["Astuce : " + conseil, Color(0.85, 0.92, 1.0), 20])
+	fin = EcranFin.new(); add_child(fin)
+	fin.construire(Praise.TITRE_DEFAITE, Color("c9b0ff"), 64, lignes_fin, "Réessayer")
+	await fin.attendre()
 	main.goto("battle", args)
-
-func _wait_accept() -> void:
-	while true:
-		await get_tree().process_frame
-		if Input.is_action_just_pressed("ui_accept") or Input.is_action_just_pressed("interact"):
-			Game.sfx("confirm", -6.0)
-			return
 
 # ------------------------------------------------------------------ textes
 func _show_banner(text: String, hold: float) -> void:
@@ -315,6 +308,7 @@ var tip_box: Panel   # conseil affiché au début du combat
 ## Conseil du début de combat, en haut à gauche : au centre, il cachait le nom et les jauges
 ## des grands ennemis (Spectre ancien, Cauchemar Commun), dont les étiquettes montent jusque-là.
 func _tip(text: String) -> void:
+	conseil = text
 	var p := Panel.new(); p.add_theme_stylebox_override("panel", _panel_style(0.85))
 	p.position = Vector2(40, 96); p.size = Vector2(600, 64)
 	tip_box = p

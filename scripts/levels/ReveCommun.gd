@@ -233,4 +233,4 @@ func _credits(name: String, line: String) -> void:
 		"Tes choix : Tortue %s  ·  Serpent %s  ·  Oiseau %s" % c,
 		"Éclats de rêve trouvés : %d / %d" % [Game.shards, Game.SHARDS_TOTAL],
 		"Un jeu original créé pour Kevin  ·  Merci d'avoir joué !",
-	])
+	], true, "Retour à l'accueil")

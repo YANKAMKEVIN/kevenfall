@@ -201,7 +201,7 @@ func test_cartons_d_ouverture_passables() -> void:
 	assert_true(ex.dialogue.active, "le premier dialogue commence")
 
 
-func test_carte_de_fin_a_la_manette() -> void:
+func test_carte_de_fin_a_la_manette_et_au_doigt() -> void:
 	var ex := await _chapter("Temple")
 	var was := Game.pad
 	Game.pad = true
@@ -210,7 +210,9 @@ func test_carte_de_fin_a_la_manette() -> void:
 	var texts: Array[String] = []
 	for n in ex.find_children("*", "Label", true, false):
 		texts.append((n as Label).text)
-	assert_has(texts, "A pour continuer", "à la manette, la carte de fin dit « A pour continuer »")
+	# La carte de fin a désormais un gros bouton « Continuer » (choisi d'office) : A, Entrée ou
+	# un toucher le valident, et aucune touche du clavier n'est écrite à la manette.
+	assert_has(texts, "◆  Continuer  ◆", "la carte de fin a un gros bouton « Continuer »")
 	assert_false(texts.has("Entrée pour continuer"), "et plus « Entrée »")
 	Game.pad = was
 
