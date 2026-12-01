@@ -59,8 +59,15 @@ func _ready() -> void:
 	Game.music(cfg.get("music", "music_explore"), -7.0)
 	Game.ambience(cfg.get("rain", 0.3) > 0.0)
 	busy = true
+	# Ouverture d'un chapitre en un seul carton (chapitre 1) : le joueur a la main en quelques secondes.
+	var intro: Array = cfg.get("intro", [])
+	if not intro.is_empty() and not args.get("after_battle", false):
+		await intro_card(intro)
 	if cfg.has("chapter") and not args.get("no_banner", false):
-		await _area_banner(cfg.chapter[0], cfg.chapter[1])
+		if cfg.get("banniere_libre", false):
+			_area_banner(cfg.chapter[0], cfg.chapter[1])   # sans attendre : elle ne bloque pas le joueur
+		else:
+			await _area_banner(cfg.chapter[0], cfg.chapter[1])
 	await _start()
 	busy = false
 

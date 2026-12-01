@@ -8,6 +8,7 @@ var swarm: Array = []
 var swarm_x := 3420.0
 var foreuse: Sprite2D
 var finale := false
+var guide: GuideHand   # main fantôme du premier geste (une seule fois par joueur)
 
 func _config() -> Dictionary:
 	return {
@@ -19,6 +20,13 @@ func _config() -> Dictionary:
 		"start_x": 330.0, "revelins": 12, "rain": 0.12, "flash_every": 1.6, "flash_power": 0.6,
 		"tint": Color(0.9, 0.86, 1.0), "fog": 0.25, "fog_col": Color(0.6, 0.45, 0.8),
 		"hint": "← →  marcher     Espace  sauter     E  parler     Échap  pause",
+		# Ouverture du jeu : un seul carton, puis la main au joueur (la bannière ne bloque pas).
+		"intro": [
+			"Le monde repose sur le dos de trois titans endormis.",
+			"Leurs rêves débordent dans certains humains.\nOn appelle ces pouvoirs les Kevrês.",
+			"Sur l'aile de l'Oiseau d'Orage, un village fête ce soir\nla plus belle tempête de l'année.",
+		],
+		"banniere_libre": true,
 		"props": [["village_maison", 180.0, 260.0], ["village_poteau", 520.0, 240.0], ["village_etendoir", 980.0, 130.0],
 			["village_maison", 1180.0, 230.0], ["village_poteau", 1760.0, 240.0], ["village_maison", 2620.0, 240.0],
 			["village_etendoir", 3300.0, 130.0], ["village_poteau", 3960.0, 240.0], ["village_maison", 4420.0, 250.0]],
@@ -58,11 +66,8 @@ func _start() -> void:
 	if args.get("after_battle", false):
 		await say([["gamin", "Ouf... Les Cauchemerles sont reparties dans les rêves de l'Oiseau. Plus qu'un paratonnerre !"]])
 		return
-	await title_cards([
-		"Le monde repose sur le dos de trois titans endormis.",
-		"Leurs rêves débordent dans certains humains.\nOn appelle ces pouvoirs les Kevrês.",
-		"Sur l'aile de l'Oiseau d'Orage, un village fête ce soir\nla plus belle tempête de l'année.",
-	])
+	if not Game.guide_done:
+		guide = GuideHand.new(); guide.ex = self; add_child(guide)   # premier geste guidé
 	await say([
 		["gamin", "Ce soir, c'est la fête de l'Orage ! Il faut que je trouve Mamé Sauge."],
 	])

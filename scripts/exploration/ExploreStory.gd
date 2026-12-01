@@ -2,6 +2,9 @@ extends "res://scripts/exploration/ExploreMotion.gd"
 ## Exploration, couche 3 : outils de mise en scène des chapitres (marche scriptée, cartons,
 ## bannière de chapitre, carte de fin, illustrations, choix, messages).
 
+const INTRO_PAS := 1.2     # une phrase de plus toutes les 1,2 s
+const INTRO_TENUE := 3.0   # puis tout reste lisible 3 s
+
 func walk_to(a: Actor, x: float, speed := 220.0) -> void:
 	a.facing = 1 if x > a.position.x else -1
 	a.walking = true
@@ -12,6 +15,7 @@ func walk_to(a: Actor, x: float, speed := 220.0) -> void:
 func title_cards(texts: Array) -> void:
 	var cards := CanvasLayer.new(); cards.layer = 60; add_child(cards)
 	var bgc := ColorRect.new(); bgc.color = Color(0.01, 0.01, 0.04); bgc.set_anchors_preset(Control.PRESET_FULL_RECT)
+	bgc.mouse_filter = Control.MOUSE_FILTER_IGNORE   # un toucher passe le carton (ExploreMotion)
 	cards.add_child(bgc)
 	var l := Game.label("", 30, Color(0.9, 0.93, 1.0), Game.font_title, 6)
 	l.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -31,6 +35,34 @@ func title_cards(texts: Array) -> void:
 	var tw2 := create_tween(); tw2.tween_property(bgc, "color:a", 0.0, 1.2)
 	await tw2.finished
 	cards.queue_free()
+
+## Un seul carton pour ouvrir le jeu : les phrases arrivent l'une après l'autre et restent
+## (6 s en tout). Un toucher, Entrée ou Espace passe le carton d'un coup.
+func intro_card(texts: Array) -> void:
+	var cards := CanvasLayer.new(); cards.layer = 60; add_child(cards)
+	var bgc := ColorRect.new(); bgc.color = Color(0.01, 0.01, 0.04); bgc.set_anchors_preset(Control.PRESET_FULL_RECT)
+	bgc.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cards.add_child(bgc)
+	var box := VBoxContainer.new(); box.set_anchors_preset(Control.PRESET_FULL_RECT)
+	box.alignment = BoxContainer.ALIGNMENT_CENTER; box.add_theme_constant_override("separation", 26)
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cards.add_child(box)
+	var tw := create_tween().set_parallel()
+	for i in texts.size():
+		var l := Game.label(texts[i], 30, Color(0.9, 0.93, 1.0), Game.font_title, 6)
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.modulate.a = 0.0; box.add_child(l)
+		tw.tween_property(l, "modulate:a", 1.0, 0.6).set_delay(INTRO_PAS * i)
+	tw.chain().tween_interval(INTRO_TENUE)
+	cards_on = true; _card_skip = false
+	while tw.is_running() and not _card_skip:
+		await get_tree().process_frame
+	tw.kill()
+	cards_on = false
+	var tw2 := create_tween(); tw2.tween_property(box, "modulate:a", 0.0, 0.3)
+	tw2.parallel().tween_property(bgc, "color:a", 0.0, 0.6)
+	tw2.tween_callback(cards.queue_free)
+	await get_tree().create_timer(0.3).timeout
 
 func _area_banner(small: String, big: String) -> void:
 	var c := CanvasLayer.new(); c.layer = 30; add_child(c)
