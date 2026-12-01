@@ -12,6 +12,11 @@ var shards := 0          # éclats de rêve trouvés (bonus de PV max au combat)
 var shards_taken := {}   # id -> true
 var talked_soldate := false
 var flags := {}
+## Premier geste guidé (main fantôme du chapitre 1) déjà fait : il ne revient jamais,
+## même après « Nouvelle partie » (sauvegardé, format v3).
+var guide_done := false
+## Mouvement réduit (--mouvement-reduit) : les écrans de fin affichent tout d'un coup.
+var mouvement_reduit := "--mouvement-reduit" in OS.get_cmdline_user_args()
 var music_player: AudioStreamPlayer
 var amb_player: AudioStreamPlayer
 var _sfx: Array[AudioStreamPlayer] = []
@@ -43,6 +48,7 @@ func _ready() -> void:
 	glow_tex.gradient = g; glow_tex.width = 128; glow_tex.height = 128
 	glow_tex.fill = GradientTexture2D.FILL_RADIAL
 	glow_tex.fill_from = Vector2(0.5, 0.5); glow_tex.fill_to = Vector2(1.0, 0.5)
+	guide_done = bool(read_save().get("guide_done", false))
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--shots") or a == "--parcours":
 			_start_tool("res://tools/AutoShots.gd")
@@ -103,10 +109,22 @@ func backup_path() -> String:
 func save_game(level: String) -> bool:
 	if not SaveData.LEVELS.has(level):
 		return false
-	var d := SaveData.make(level, shards, shards_taken, talked_soldate, _savable_flags(), version())
+	var d := SaveData.make(level, shards, shards_taken, talked_soldate, _savable_flags(), version(), guide_done)
 	if not SaveData.is_valid(d):
 		push_warning("Sauvegarde refusée (état incohérent) : %s" % SaveData.to_text(d))
 		return false
+	return _write(d)
+
+## Le premier geste guidé est fait : on le note, et dans la sauvegarde existante aussi
+## (sans changer le chapitre ni l'état de la partie), pour que la main ne revienne pas.
+func finish_guide() -> void:
+	guide_done = true
+	var d := read_save()
+	if not d.is_empty() and not d["guide_done"]:
+		d["guide_done"] = true
+		_write(d)
+
+func _write(d: Dictionary) -> bool:
 	# écriture dans un fichier temporaire puis renommage : une coupure ne laisse jamais un fichier à moitié écrit
 	var tmp := save_path + ".tmp"
 	var f := FileAccess.open(tmp, FileAccess.WRITE)
@@ -164,6 +182,7 @@ func load_game() -> String:
 		shards_taken[k] = true
 	talked_soldate = d["talked_soldate"]
 	flags = d["flags"].duplicate(true)
+	guide_done = guide_done or d["guide_done"]
 	return d["level"]
 
 func tex(id: String) -> Texture2D:

@@ -9,7 +9,7 @@ var _old_state := []
 
 func before_each() -> void:
 	_old_path = Game.save_path
-	_old_state = [Game.shards, Game.shards_taken.duplicate(), Game.talked_soldate, Game.flags.duplicate(true)]
+	_old_state = [Game.shards, Game.shards_taken.duplicate(), Game.talked_soldate, Game.flags.duplicate(true), Game.guide_done]
 	Game.save_path = PATH
 	Game.delete_save()
 	Game.reset()
@@ -19,7 +19,7 @@ func after_each() -> void:
 	Game.delete_save()
 	Game.save_path = _old_path
 	Game.shards = _old_state[0]; Game.shards_taken = _old_state[1]
-	Game.talked_soldate = _old_state[2]; Game.flags = _old_state[3]
+	Game.talked_soldate = _old_state[2]; Game.flags = _old_state[3]; Game.guide_done = _old_state[4]
 
 
 func _write(path: String, text: String) -> void:
@@ -50,6 +50,29 @@ func test_ecriture_et_reprise() -> void:
 	assert_eq(Game.flags.get("communion1"), "eveiller", "choix de communion restauré (il décide de la fin)")
 	assert_eq(Game.flags.get("crystal3"), true, "progression des mines restaurée")
 	assert_eq(Game.read_save().get("game_version"), Game.version(), "version du jeu écrite")
+
+
+## Premier geste guidé fait en cours de chapitre : la sauvegarde le retient sans changer de chapitre.
+func test_guidage_fait_ne_revient_pas() -> void:
+	Game.guide_done = false
+	_partie_en_cours()
+	assert_true(Game.save_game("Village"), "sauvegarde du début du chapitre 1")
+	assert_eq(Game.read_save().get("guide_done"), false, "guidage pas encore fait")
+	Game.shards = 0   # la partie avance, mais la sauvegarde reste celle du début du chapitre
+	Game.finish_guide()
+	var d := Game.read_save()
+	assert_eq(d.get("guide_done"), true, "guidage noté dans la sauvegarde")
+	assert_eq(d.get("level"), "Village", "même chapitre")
+	assert_eq(d.get("shards"), 1, "même état de partie")
+	Game.guide_done = false
+	Game.reset()
+	Game.load_game()
+	assert_true(Game.guide_done, "relu au chargement : la main fantôme ne revient pas")
+	Game.reset()
+	assert_true(Game.guide_done, "même après « Nouvelle partie »")
+	Game.delete_save()
+	Game.finish_guide()
+	assert_true(Game.read_save().is_empty(), "sans sauvegarde, rien n'est écrit")
 
 
 ## Régression : avant la v2, les drapeaux rod*/crystal* rendaient la sauvegarde illisible.

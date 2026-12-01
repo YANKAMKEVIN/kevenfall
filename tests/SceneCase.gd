@@ -15,7 +15,7 @@ var _old_state := []
 
 func before_each() -> void:
 	_old_path = Game.save_path
-	_old_state = [Game.shards, Game.shards_taken.duplicate(), Game.talked_soldate, Game.flags.duplicate(true)]
+	_old_state = [Game.shards, Game.shards_taken.duplicate(), Game.talked_soldate, Game.flags.duplicate(true), Game.guide_done]
 	Game.save_path = SAVE
 	Game.delete_save()
 	Game.reset()
@@ -35,7 +35,7 @@ func after_each() -> void:
 	Game.delete_save()
 	Game.save_path = _old_path
 	Game.shards = _old_state[0]; Game.shards_taken = _old_state[1]
-	Game.talked_soldate = _old_state[2]; Game.flags = _old_state[3]
+	Game.talked_soldate = _old_state[2]; Game.flags = _old_state[3]; Game.guide_done = _old_state[4]
 
 
 ## Ouvre l'écran (script) avec ses arguments, comme Main.goto le ferait.

@@ -36,13 +36,37 @@ func test_copie_et_non_reference() -> void:
 
 func test_migration_v1_vers_v2() -> void:
 	var m := SaveData.migrate(_v1())
-	assert_eq(m["version"], 2, "v1 amenée à la v2")
+	assert_eq(m["version"], SaveData.VERSION, "v1 amenée à la version courante (v1 -> v2 -> v3)")
 	assert_eq(m["game_version"], "", "version du jeu inconnue pour une v1")
+	assert_eq(m["guide_done"], true, "une v1 vient d'un joueur qui a déjà joué : pas de guidage")
 	assert_eq(m["shards"], 1, "entier relu en flottant redevenu entier")
 	assert_true(SaveData.is_valid(m), "une v1 migrée est valide")
 	var back := SaveData.parse(JSON.stringify(_v1()))
 	assert_eq(back.get("level"), "Mines", "une sauvegarde v1 se recharge")
 	assert_eq(back["flags"].get("rod2"), true, "drapeaux des paratonnerres conservés")
+
+
+func _v2() -> Dictionary:
+	return {"version": 2, "game_version": "1.2.0", "level": "Convoi", "shards": 0, "shards_taken": [],
+		"talked_soldate": false, "flags": {"sauge_talk": true}}
+
+
+func test_migration_v2_vers_v3() -> void:
+	var m := SaveData.migrate(_v2())
+	assert_eq(m["version"], 3, "v2 amenée à la v3")
+	assert_eq(m["guide_done"], true, "premier geste guidé considéré comme fait")
+	assert_true(SaveData.is_valid(m), "une v2 migrée est valide")
+	var back := SaveData.parse(JSON.stringify(_v2()))
+	assert_eq(back.get("level"), "Convoi", "une sauvegarde v2 se recharge au bon chapitre")
+	assert_eq(back["flags"].get("sauge_talk"), true, "drapeaux conservés")
+	assert_false(_v2().has("guide_done"), "migrate travaille sur une copie")
+
+
+func test_guide_done_dans_le_format() -> void:
+	assert_eq(_partie()["guide_done"], false, "nouvelle sauvegarde : guidage pas encore fait par défaut")
+	var d := SaveData.make("Village", 0, {}, false, {}, "1.3.0", true)
+	assert_eq(d["guide_done"], true, "le drapeau est écrit")
+	assert_eq(SaveData.parse(SaveData.to_text(d)).get("guide_done"), true, "et relu")
 
 
 func test_migration_ne_modifie_pas_l_original() -> void:
@@ -85,6 +109,8 @@ func test_champs_incoherents() -> void:
 		"dialogue de la Soldate non booléen": func(d: Dictionary) -> void: d["talked_soldate"] = "oui",
 		"drapeaux qui ne sont pas un objet": func(d: Dictionary) -> void: d["flags"] = [],
 		"version du jeu non textuelle": func(d: Dictionary) -> void: d["game_version"] = 3,
+		"guidage non booléen": func(d: Dictionary) -> void: d["guide_done"] = "oui",
+		"guidage absent en v3": func(d: Dictionary) -> void: d.erase("guide_done"),
 		"choix de communion inconnu": func(d: Dictionary) -> void: d["flags"]["communion1"] = "dormir",
 		"drapeau inconnu": func(d: Dictionary) -> void: d["flags"]["triche"] = true,
 		"drapeau mal typé": func(d: Dictionary) -> void: d["flags"]["foudre2"] = "oui",
