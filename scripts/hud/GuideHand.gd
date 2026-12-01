@@ -56,8 +56,9 @@ func _physics_process(delta: float) -> void:
 	if ex == null or not is_instance_valid(ex) or ex.player == null:
 		return
 	var occupe: bool = ex.busy or ex.dialogue.active or ex.choice_active or ex.cards_on
-	if cible == Guide.PARLER and occupe:
-		_etat["parle"] = true   # la conversation a commencé : le geste est fait
+	# La conversation a commencé (la main la désignait), ou a déjà eu lieu : le geste est fait.
+	if (cible == Guide.PARLER and occupe) or Game.flags.get("sauge_talk", false):
+		_etat["parle"] = true
 	_etat["fait"] = Game.guide_done
 	_etat["occupe"] = occupe
 	_etat["pause"] = ex.paused

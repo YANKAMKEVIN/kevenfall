@@ -222,3 +222,22 @@ func test_carte_de_fin_au_doigt() -> void:
 	b._on_input(_clic())
 	await frames(3)
 	assert_true(fini[0], "un toucher sur le bouton continue")
+
+
+## Mamé Sauge a déjà parlé (partie reprise) : pas de main fantôme pour un geste déjà fait.
+func test_pas_de_main_si_la_conversation_a_eu_lieu() -> void:
+	Game.guide_done = false
+	Game.flags = {"sauge_talk": true}
+	var v := open(VILLAGE, {"level": "Village", "after_battle": true})
+	await physics(10)
+	await frames(30)
+	assert_false(v.guide != null and v.guide.main_visible(), "aucune main")
+	var w := open(VILLAGE, {"level": "Village"})
+	Engine.time_scale = 6.0
+	for i in 1200:
+		if w.guide != null and not w.busy: break
+		await frames(1)
+	Engine.time_scale = 1.0
+	await physics(3)
+	assert_false(w.guide.main_visible(), "la main ne s'affiche pas")
+	assert_true(Game.guide_done, "le guidage est noté comme fait")
