@@ -313,9 +313,7 @@ func _open_menu(h: Dictionary) -> void:
 			l.custom_minimum_size = CASE
 			l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-			var sb := StyleBoxFlat.new(); sb.bg_color = Color(1, 1, 1, 0.06); sb.set_corner_radius_all(10)
-			sb.content_margin_left = 8; sb.content_margin_right = 6
-			l.add_theme_stylebox_override("normal", sb)
+			l.add_theme_stylebox_override("normal", _case)   # case taillée dans la dalle
 		menu_box.add_child(l)
 		c.node = l
 	if menu_tactile:
@@ -332,12 +330,18 @@ func _open_menu(h: Dictionary) -> void:
 	create_tween().tween_property(menu_panel, "modulate:a", 1.0, 0.12)
 	_menu_refresh()
 
+## Cases des commandes au doigt : ardoise taillée, et la même avec sa rainure d'éclair.
+var _case := Pierre.boite("ardoise", 14, 2)
+var _case_choisie := Pierre.boite("ardoise_choisi", 14, 2)
+
 func _menu_refresh() -> void:
 	for i in cmds.size():
 		var c: Dictionary = cmds[i]
 		var ok := _can_use(c)
 		var col := Color.WHITE if ok else Color(1, 1, 1, 0.35)
 		if c.has("combo") and ok: col = Game.GOLD.lerp(Game.CYAN, 0.5 + 0.5 * sin(t * 5))
+		if menu_tactile:   # la case choisie porte la rainure d'éclair (boîtes faites une fois)
+			c.node.add_theme_stylebox_override("normal", _case_choisie if i == cmd_i else _case)
 		if i == cmd_i:
 			c.node.text = "▸ " + c.label
 			c.node.add_theme_color_override("font_color", Game.GOLD if ok else Color(1, 0.8, 0.5, 0.5))

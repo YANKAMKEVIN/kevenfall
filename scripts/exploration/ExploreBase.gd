@@ -113,17 +113,22 @@ func _prop(id: String, x: float, h: float, z := 1, y_off := 4.0) -> Sprite2D:
 
 func _build_hud() -> void:
 	hud = CanvasLayer.new(); hud.layer = 20; add_child(hud)
-	var top := HBoxContainer.new(); top.position = Vector2(28, 22); hud.add_child(top)
+	# Le compteur d'éclats est gravé sur une petite dalle de nuit (Pierre), posée une fois.
+	var plaque := PanelContainer.new(); plaque.position = Vector2(20, 16)
+	plaque.add_theme_stylebox_override("panel", Pierre.boite("nuit", 16, 2, 0.9))
+	plaque.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud.add_child(plaque)
+	var top := HBoxContainer.new(); plaque.add_child(top)
 	var ic := Label.new(); ic.text = "◆"; ic.add_theme_color_override("font_color", Game.CYAN)
+	ic.add_theme_font_override("font", Game.font_body)
 	ic.add_theme_font_size_override("font_size", 26); top.add_child(ic)
-	hud_shards = Game.label("", 22, Color.WHITE, Game.font_bold, 8); top.add_child(hud_shards)
-	top.visible = cfg.has("shards")
+	hud_shards = Game.label("", 22, Pierre.CRAIE, Game.font_bold); top.add_child(hud_shards)
+	plaque.visible = cfg.has("shards")
 	var hb := PanelContainer.new()
-	var hsb := StyleBoxFlat.new(); hsb.bg_color = Color(0.03, 0.03, 0.08, 0.6); hsb.set_corner_radius_all(8)
-	hsb.content_margin_left = 14; hsb.content_margin_right = 14; hsb.content_margin_top = 4; hsb.content_margin_bottom = 4
-	hb.add_theme_stylebox_override("panel", hsb)
+	hb.add_theme_stylebox_override("panel", Pierre.boite("nuit", 16, 2, 0.75))
+	hb.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hb.position = Vector2(24, 676)
-	hint_lbl = Game.label(cfg.get("hint", "← →  marcher     Espace  sauter     E  parler     Échap  pause"), 17, Color(1, 1, 1, 0.8), Game.font_body, 4)
+	hint_lbl = Game.label(cfg.get("hint", "← →  marcher     Espace  sauter     E  parler     Échap  pause"), 17, Pierre.CRAIE, Game.font_body)
 	hb.add_child(hint_lbl)
 	hud.add_child(hb)
 	hint_box = hb
@@ -133,15 +138,20 @@ func _build_hud() -> void:
 	pause_box = _make_pause(); hud.add_child(pause_box)
 	_update_hud()
 
+## Pause : le jeu s'assombrit et une dalle d'ardoise gravée se pose au milieu (Pierre).
 func _make_pause() -> Control:
 	var c := ColorRect.new(); c.color = Color(0.02, 0.02, 0.06, 0.75)
 	c.set_anchors_preset(Control.PRESET_FULL_RECT); c.visible = false
-	var l := Game.label("PAUSE", 64, Game.GOLD, Game.font_title, 12)
-	l.set_anchors_preset(Control.PRESET_CENTER); l.position = Vector2(-150, -120); l.size = Vector2(300, 80)
+	var dalle := Panel.new(); dalle.add_theme_stylebox_override("panel", Pierre.boite("nuit_choisi"))
+	dalle.set_anchors_preset(Control.PRESET_CENTER); dalle.position = Vector2(-340, -150); dalle.size = Vector2(680, 220)
+	c.add_child(dalle)
+	var l := Game.label("PAUSE", 64, Game.GOLD, Game.font_title)
+	l.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.6)); l.add_theme_constant_override("shadow_offset_y", 3)
+	l.set_anchors_preset(Control.PRESET_CENTER); l.position = Vector2(-150, -126); l.size = Vector2(300, 80)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	c.add_child(l)
-	var s := Game.label("Échap : reprendre     Q : revenir au titre", 22, Color.WHITE, Game.font_body, 6)
-	s.set_anchors_preset(Control.PRESET_CENTER); s.position = Vector2(-300, 0); s.size = Vector2(600, 40)
+	var s := Game.label("Échap : reprendre     Q : revenir au titre", 22, Pierre.CRAIE, Game.font_body)
+	s.set_anchors_preset(Control.PRESET_CENTER); s.position = Vector2(-300, -10); s.size = Vector2(600, 40)
 	s.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	c.add_child(s)
 	c.set_meta("aide", s)

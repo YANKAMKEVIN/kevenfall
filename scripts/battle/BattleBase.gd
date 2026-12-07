@@ -90,12 +90,9 @@ func _f(id: String) -> Dictionary:
 	return {}
 
 # ------------------------------------------------------------------ interface
-func _panel_style(alpha := 0.9) -> StyleBoxFlat:
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.04, 0.035, 0.1, alpha)
-	sb.border_color = Color(0.37, 0.9, 1.0, 0.45); sb.set_border_width_all(2)
-	sb.set_corner_radius_all(12); sb.shadow_color = Color(0, 0, 0, 0.5); sb.shadow_size = 10
-	return sb
+## Panneaux du combat : dalles d'ardoise de nuit taillées (Pierre).
+func _panel_style(alpha := 0.9) -> StyleBox:
+	return Pierre.boite("nuit", 18, 6, clampf(alpha + 0.05, 0.0, 1.0))
 
 func _height(f: Dictionary) -> float:
 	return f.h

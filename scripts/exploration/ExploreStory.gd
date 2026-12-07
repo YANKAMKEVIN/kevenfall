@@ -164,21 +164,21 @@ func choose(question: String, options: Array) -> int:
 	var x0 := 640.0 - (options.size() * w + (options.size() - 1) * gap) / 2.0
 	for i in options.size():
 		var o: Dictionary = options[i]
+		# chaque option est une dalle gravée ; la choisie porte la rainure d'éclair (Pierre)
 		var p := Panel.new()
-		var sb := StyleBoxFlat.new(); sb.bg_color = Color(0.04, 0.035, 0.1, 0.92)
-		sb.border_color = o.col; sb.set_border_width_all(2); sb.set_corner_radius_all(14)
-		sb.shadow_color = Color(o.col.r, o.col.g, o.col.b, 0.4); sb.shadow_size = 0
+		var sb := Pierre.boite("nuit")
+		var sb_on := Pierre.boite("nuit_choisi")
 		p.add_theme_stylebox_override("panel", sb)
 		p.position = Vector2(x0 + i * (w + gap), 230)
 		c.add_child(p)
 		var t1 := Game.label(o.title, 40, o.col, Game.font_title, 10)
 		t1.position = Vector2(0, 24); t1.size = Vector2(w, 50); t1.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; p.add_child(t1)
-		var t2 := Game.label(o.text, text_size, Color(0.88, 0.92, 1.0), Game.font_body, 4)
+		var t2 := Game.label(o.text, text_size, Pierre.CRAIE, Game.font_body)
 		t2.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		t2.custom_minimum_size = Vector2(w - 52, 0)
 		t2.position = Vector2(26, 86); t2.size = Vector2(w - 52, 200)
 		t2.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; p.add_child(t2)
-		cards.append({"p": p, "sb": sb, "text": t2})
+		cards.append({"p": p, "sb": sb, "sb_on": sb_on, "text": t2})
 	# Les cartes prennent la hauteur du plus long texte : à 300 px fixes, la fin de la Berceuse
 	# (choix du Serpent) et de l'Accord (dernier choix) débordait sous le bord de la carte.
 	var card_h := choice_card_height(cards)
@@ -192,8 +192,7 @@ func choose(question: String, options: Array) -> int:
 	while true:
 		for i in cards.size():
 			var on := i == choice_i
-			cards[i].sb.shadow_size = 18 if on else 0
-			cards[i].sb.set_border_width_all(4 if on else 2)
+			cards[i].p.add_theme_stylebox_override("panel", cards[i].sb_on if on else cards[i].sb)
 			cards[i].p.scale = cards[i].p.scale.lerp(Vector2(1.05, 1.05) if on else Vector2(0.95, 0.95), 0.25)
 			cards[i].p.modulate = Color.WHITE if on else Color(0.7, 0.7, 0.8)
 		await get_tree().process_frame
@@ -227,9 +226,7 @@ func toast(text: String, col := Color.WHITE) -> void:
 	_toasts += 1
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; l.modulate.a = 0.0
 	# bandeau sombre : le texte doré restait illisible sur les décors clairs (Rêve Commun, effondrement)
-	var sb := StyleBoxFlat.new(); sb.bg_color = Color(0.03, 0.03, 0.08, 0.62); sb.set_corner_radius_all(10)
-	sb.content_margin_left = 16; sb.content_margin_right = 16; sb.content_margin_top = 4; sb.content_margin_bottom = 6
-	l.add_theme_stylebox_override("normal", sb)
+	l.add_theme_stylebox_override("normal", Pierre.boite("nuit", 18, 6, 0.92))
 	hud.add_child(l)
 	# le temps de lecture suit la longueur du message (2,4 s minimum)
 	var tw := create_tween(); tw.tween_property(l, "modulate:a", 1.0, 0.25); tw.tween_interval(maxf(2.4, text.length() / 16.0))

@@ -47,23 +47,14 @@ func _ready() -> void:
 	portrait.size = Vector2(330, 330)
 	root.add_child(portrait)
 	panel = Panel.new()
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.04, 0.035, 0.1, 0.92)
-	sb.border_color = Color(0.37, 0.9, 1.0, 0.55); sb.set_border_width_all(2)
-	sb.set_corner_radius_all(14); sb.shadow_color = Color(0, 0, 0, 0.6); sb.shadow_size = 14
-	sb.content_margin_left = 30; sb.content_margin_right = 30
-	panel.add_theme_stylebox_override("panel", sb)
+	# La parole est gravée sur une dalle d'ardoise de nuit (Pierre).
+	panel.add_theme_stylebox_override("panel", Pierre.boite("nuit", 30, 6))
 	panel.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
 	panel.offset_left = 60; panel.offset_right = -60; panel.offset_top = -200; panel.offset_bottom = -26
 	root.add_child(panel)
 	name_lbl = Game.label("", 26, Color.WHITE, Game.font_title, 8)
-	# Le nom est posé sur un onglet de la couleur du cadre : le bord du cadre le barrait.
-	var tab := StyleBoxFlat.new()
-	tab.bg_color = sb.bg_color; tab.border_color = sb.border_color
-	tab.set_border_width_all(2); tab.border_width_bottom = 0
-	tab.corner_radius_top_left = 10; tab.corner_radius_top_right = 10
-	tab.content_margin_left = 14; tab.content_margin_right = 14; tab.content_margin_top = 2; tab.content_margin_bottom = 7
-	name_lbl.add_theme_stylebox_override("normal", tab)
+	# Le nom est gravé sur une petite pierre posée sur le bord de la dalle.
+	name_lbl.add_theme_stylebox_override("normal", Pierre.boite("nuit", 18, 4))
 	name_lbl.position = Vector2(24, -38)
 	panel.add_child(name_lbl)
 	text_lbl = RichTextLabel.new()
@@ -73,13 +64,13 @@ func _ready() -> void:
 	text_lbl.add_theme_font_size_override("normal_font_size", 26)
 	text_lbl.add_theme_font_size_override("bold_font_size", 26)
 	var it := FontVariation.new(); it.base_font = Game.font_body.base_font
-	it.variation_opentype = {"wght": 500}; it.variation_transform = Transform2D(Vector2(1, 0), Vector2(0.2, 1), Vector2.ZERO)
+	it.variation_transform = Transform2D(Vector2(1, 0), Vector2(0.2, 1), Vector2.ZERO)
 	text_lbl.add_theme_font_override("italics_font", it)
 	text_lbl.add_theme_font_size_override("italics_font_size", 26)
-	text_lbl.add_theme_color_override("default_color", Color(0.94, 0.95, 1.0))
+	text_lbl.add_theme_color_override("default_color", Pierre.CRAIE)
 	text_lbl.position = Vector2(32, 30); text_lbl.size = Vector2(1060, 130)
 	panel.add_child(text_lbl)
-	arrow = Game.label("▼", 22, Game.CYAN)
+	arrow = Game.label("▼", 22, Pierre.ECLAIR)
 	arrow.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT); arrow.position = Vector2(-50, -40)
 	panel.add_child(arrow)
 	root.visible = false
