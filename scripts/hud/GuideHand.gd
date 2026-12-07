@@ -29,17 +29,14 @@ func _ready() -> void:
 	tactile = TouchControls.voulues() and ex != null and ex.main != null and ex.main.get_node_or_null("TouchControls") != null
 	depart_x = ex.player.position.x if ex and ex.player else 0.0
 	_voile = _Voile.new(); add_child(_voile)
-	_touche = Game.label("", 40, Game.INK, Game.font_bold)
-	var sb := StyleBoxFlat.new(); sb.bg_color = Color(0.96, 0.93, 0.85); sb.set_corner_radius_all(14)
-	sb.border_color = Game.GOLD; sb.set_border_width_all(4)
-	_touche.add_theme_stylebox_override("normal", sb)
+	_touche = Game.label("", 40, Pierre.NUIT, Game.font_title)
+	# la touche du clavier est une pierre grise gravée, cerclée d'une rainure d'éclair
+	_touche.add_theme_stylebox_override("normal", Pierre.boite("gris_choisi", 8, 4))
 	_touche.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; _touche.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_touche.size = Vector2(96, 96); _touche.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_touche)
 	_consigne = Game.label("", 26, Color.WHITE, Game.font_bold, 8)
-	var cb := StyleBoxFlat.new(); cb.bg_color = Color(0.03, 0.03, 0.08, 0.85); cb.set_corner_radius_all(12)
-	cb.content_margin_left = 18; cb.content_margin_right = 18; cb.content_margin_top = 6; cb.content_margin_bottom = 8
-	_consigne.add_theme_stylebox_override("normal", cb)
+	_consigne.add_theme_stylebox_override("normal", Pierre.boite("nuit", 20, 8))
 	_consigne.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_consigne)
 	_main = _Main.new(); add_child(_main)

@@ -188,18 +188,29 @@ func placer() -> void:
 	titre.position = pos[TITRE] - Vector2(R_PETIT, R_PETIT)
 
 
-## Disque lumineux, bord plus soutenu ; opacité `a` (plus forte quand le bouton est appuyé).
+## Galet d'ardoise (Pierre) : grain de la pierre, biseau éclairé en haut à gauche et ombré en
+## bas à droite ; appuyé (`a` fort), une rainure d'éclair s'allume sur son pourtour.
+## Opacité `a` : le galet laisse deviner la partie derrière lui. Calculé une fois par bouton.
 static func _disque(r: float, a: float) -> ImageTexture:
 	var n := int(ceil(r * 2))
 	var img := Image.create(n, n, false, Image.FORMAT_RGBA8)
 	var c := Vector2(r, r)
+	var grain := Pierre.grain("nuit").get_image()
+	var appuye := a > 0.6
 	for y in n:
 		for x in n:
-			var t := Vector2(x + 0.5, y + 0.5).distance_to(c) / r
+			var v := Vector2(x + 0.5, y + 0.5) - c
+			var t := v.length() / r
 			var alpha := clampf((1.0 - t) * r, 0.0, 1.0)   # bord lissé sur un pixel
-			var bord := 1.0 if t > 0.9 else 0.0
-			var col := Game.INK.lerp(Game.CYAN, 0.12 + 0.55 * bord)
-			col.a = alpha * (a + 0.35 * bord)
+			var col := grain.get_pixel(x % Pierre.TAILLE, y % Pierre.TAILLE)
+			var op := a + 0.2
+			if t > 0.86:
+				var lumiere := -v.normalized().dot(Vector2(0.55, 0.83))   # lumière d'en haut à gauche
+				col = col.lerp(Pierre.CRAIE, 0.45 * lumiere) if lumiere > 0.0 else col.darkened(-0.6 * lumiere)
+				op = 0.9
+			if appuye and absf(t - 0.78) < 0.045:
+				col = Pierre.ECLAIR; op = 1.0
+			col.a = alpha * clampf(op, 0.0, 1.0)
 			img.set_pixel(x, y, col)
 	return ImageTexture.create_from_image(img)
 
@@ -211,7 +222,7 @@ class _Icone extends Node2D:
 
 	func _draw() -> void:
 		var k := r * 0.36
-		var c := Color(1, 1, 1, 0.92)
+		var c := Pierre.CRAIE
 		match symbole:
 			"gauche", "droite", "haut", "bas":
 				var dir := {"gauche": Vector2.LEFT, "droite": Vector2.RIGHT, "haut": Vector2.UP, "bas": Vector2.DOWN}[symbole] as Vector2

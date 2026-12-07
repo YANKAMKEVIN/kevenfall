@@ -212,7 +212,9 @@ func test_carte_de_fin_a_la_manette_et_au_doigt() -> void:
 		texts.append((n as Label).text)
 	# La carte de fin a désormais un gros bouton « Continuer » (choisi d'office) : A, Entrée ou
 	# un toucher le valident, et aucune touche du clavier n'est écrite à la manette.
-	assert_has(texts, "◆  Continuer  ◆", "la carte de fin a un gros bouton « Continuer »")
+	assert_has(texts, "Continuer", "la carte de fin a un gros bouton « Continuer »")
+	var choisis := ex.find_children("*", "BoutonAction", true, false).filter(func(b: Node) -> bool: return b.texte == "Continuer" and b.marque())
+	assert_eq(choisis.size(), 1, "choisi d'office : rainure et encoches gravées")
 	assert_false(texts.has("Entrée pour continuer"), "et plus « Entrée »")
 	Game.pad = was
 

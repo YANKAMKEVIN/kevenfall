@@ -3,14 +3,15 @@ extends TestCase
 ## alpha composé sur le fond le plus défavorable, et couleurs qui portent une règle encore
 ## distinctes (ΔE ≥ 10) en protanopie, deutéranopie et tritanopie.
 
-const NUIT := Color(0.04, 0.035, 0.1)       # fond des panneaux, du dialogue, des boutons discrets
 const NOIR_CARTON := Color(0.01, 0.01, 0.04)   # cartons et cartes de fin
 ## Décor le plus clair derrière un panneau semi-transparent (éclair, Rêve Commun, effondrement).
 const DECOR_CLAIR := Color(0.85, 0.82, 0.95)
 
 
+## Dalle d'ardoise de nuit (Pierre) d'opacité `alpha`, posée sur le décor le plus clair :
+## mesurée sur le pixel le plus clair de son vrai grain (le cas le moins favorable aux lettres claires).
 func _panneau(alpha: float) -> Color:
-	return Vision.compose(Color(NUIT, alpha), DECOR_CLAIR)
+	return Vision.compose(Color(Pierre.extremes("nuit")[0], alpha), DECOR_CLAIR)
 
 
 func _au_moins(fg: Color, fond: Color, quoi: String, seuil := 4.5) -> void:
@@ -19,20 +20,22 @@ func _au_moins(fg: Color, fond: Color, quoi: String, seuil := 4.5) -> void:
 
 
 func test_bouton_principal() -> void:
-	# Texte encre sur or : la seule couleur d'action.
-	_au_moins(Game.INK, Game.GOLD, "bouton principal (encre sur or)", 7.0)
+	# Lettres d'éclair sur ardoise de nuit : la seule couleur d'action.
+	_au_moins(Game.GOLD, _panneau(1.0), "bouton principal (éclair sur ardoise)", 7.0)
+	_au_moins(Pierre.CRAIE, _panneau(1.0), "sous-texte du bouton principal (craie sur ardoise)", 7.0)
+	_au_moins(Game.INK, Game.GOLD, "encre sur éclair (touches, invites)", 7.0)
 
 
 func test_boutons_discrets() -> void:
-	var fond := _panneau(0.82)
-	_au_moins(Color.WHITE, fond, "bouton discret (blanc)")
-	_au_moins(Game.GOLD, fond, "bouton discret choisi (or)")
-	_au_moins(Color(0.85, 0.9, 1.0), fond, "sous-texte d'un bouton discret")
+	# Lettres d'ardoise gravées dans la pierre grise : mesurées sur son pixel le plus sombre.
+	var fond: Color = Pierre.extremes("gris")[1]
+	_au_moins(Pierre.NUIT, fond, "bouton discret (ardoise sur pierre grise)")
 
 
 func test_textes_des_panneaux() -> void:
-	_au_moins(Color(0.94, 0.95, 1.0), _panneau(0.92), "texte du dialogue")
-	_au_moins(Color(1, 1, 1, 0.8), _panneau(0.6), "aide du bas de l'exploration")
+	_au_moins(Pierre.CRAIE, _panneau(1.0), "texte du dialogue")
+	_au_moins(Pierre.CRAIE, _panneau(0.75), "aide du bas de l'exploration")
+	_au_moins(Pierre.CRAIE, _panneau(0.9), "compteur d'éclats")
 	_au_moins(Color(0.8, 0.88, 1.0), _panneau(0.95), "description d'une commande de combat")
 	_au_moins(Color.WHITE, _panneau(0.85), "consigne de la main fantôme")
 	_au_moins(Game.CYAN, _panneau(0.9), "points de Rêve")

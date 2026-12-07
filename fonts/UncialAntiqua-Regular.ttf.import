@@ -2,13 +2,13 @@
 
 importer="font_data_dynamic"
 type="FontFile"
-uid="uid://crni812yc2hnu"
-path="res://.godot/imported/Nunito.ttf-d536875f89a68c259fdb2858442415ee.fontdata"
+uid="uid://yadgwqc6mm8i"
+path="res://.godot/imported/UncialAntiqua-Regular.ttf-9b9151d5fe26db9cc5f0883a199b33e2.fontdata"
 
 [deps]
 
-source_file="res://fonts/Nunito.ttf"
-dest_files=["res://.godot/imported/Nunito.ttf-d536875f89a68c259fdb2858442415ee.fontdata"]
+source_file="res://fonts/UncialAntiqua-Regular.ttf"
+dest_files=["res://.godot/imported/UncialAntiqua-Regular.ttf-9b9151d5fe26db9cc5f0883a199b33e2.fontdata"]
 
 [params]
 

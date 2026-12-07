@@ -1,7 +1,7 @@
-# Kevenfall · v1.3.0 · Le jeu complet
+# Kevenfall · v1.4.0 · Le jeu complet
 
 Les trois actes et les trois fins (environ une heure et demie, 11 chapitres) du jeu original **Kevenfall**, fait avec **Godot 4.3**.
-L'écran titre n'a qu'un gros bouton d'action (« Jouer », ou « Continuer » avec le chapitre où l'on reprend) ; « Nouvelle partie », « Chapitres » (reprendre directement au chapitre voulu) et « Quitter » sont des boutons discrets en dessous.
+L'écran titre est une stèle runique plantée dans le paysage ; elle n'a qu'un gros bouton d'action (« Graver », ou « Continuer » avec le chapitre où l'on reprend) ; « Nouvelle partie », « Chapitres » (reprendre directement au chapitre voulu) et « Quitter » sont des boutons discrets en dessous.
 
 ## Lancer le jeu
 1. Ouvre Godot 4.3 (ou plus récent en 4.x).
@@ -71,10 +71,20 @@ Au niveau 3 (Rêve Commun), ces pouvoirs deviennent plus forts.
 Treize **Éclats de rêve** sont cachés (2 au village, 3 sur le pont, 2 dans les mines, 2 dans le rêve de la Tortue, 2 dans la mer de brume, 2 dans le Rêve Commun). Chacun révèle un souvenir de l'Oiseau d'Orage et donne +6 PV au Gamin dans les combats.
 
 ## Premier lancement et fins de combat (grille « top 10 » des jeux mobiles)
-- **Premier geste guidé** : « Jouer », un seul carton d'ouverture (les trois phrases arrivent l'une après l'autre, un toucher le passe), une réplique du Gamin, et le joueur a la main en moins de 10 s, en 2 touchers. Une main fantôme désigne la flèche → (la cible reste éclairée, le reste s'assombrit), puis le bouton d'action quand Mamé Sauge est à portée. Elle ne capte aucun toucher et ne revient jamais une fois la conversation commencée (`guide_done` dans la sauvegarde). Règles pures dans `scripts/Guide.gd`, affichage dans `scripts/hud/GuideHand.gd`.
+- **Premier geste guidé** : « Graver », un seul carton d'ouverture (les trois phrases arrivent l'une après l'autre, un toucher le passe), une réplique du Gamin, et le joueur a la main en moins de 10 s, en 2 touchers. Une main fantôme désigne la flèche → (la cible reste éclairée, le reste s'assombrit), puis le bouton d'action quand Mamé Sauge est à portée. Elle ne capte aucun toucher et ne revient jamais une fois la conversation commencée (`guide_done` dans la sauvegarde). Règles pures dans `scripts/Guide.gd`, affichage dans `scripts/hud/GuideHand.gd`.
 - **Victoire** : un titre parmi sept, selon la performance (« Sans faillir », « Magistral », « De justesse »…), une phrase qui la nomme (durée, PV restants, héros à terre, attaques combinées), le récit, les récompenses, puis la suite (prochain chapitre) en dernier ; une ligne toutes les 0,3 s (`--mouvement-reduit` : tout d'un coup). Un gros bouton « Continuer » dans la zone du pouce.
 - **Défaite** : courte, elle dit pourquoi (qui tient encore, à combien de PV), rappelle le conseil du combat et se relance en un toucher (« Réessayer »).
-- Règles pures dans `scripts/Praise.gd`, affichage dans `scripts/battle/EcranFin.gd` ; boutons du jeu : `scripts/hud/BoutonAction.gd` (une seule couleur d'action, l'or, texte encre ; sélection marquée par ◆ et un bord épais, jamais par la couleur seule).
+- Règles pures dans `scripts/Praise.gd`, affichage dans `scripts/battle/EcranFin.gd` ; boutons du jeu : `scripts/hud/BoutonAction.gd` (pierres gravées ; une seule pierre d'action, l'ardoise de nuit aux lettres d'éclair ; sélection marquée par une rainure creusée et deux encoches en chevron, jamais par la couleur seule).
+
+## Identité : la saga gravée dans la pierre (v1.4.0)
+L'interface est faite de la matière du monde : des pierres runiques. Le menu est un objet du jeu.
+- **Matière** (`scripts/hud/Pierre.gd`) : dalles taillées (coins abattus au ciseau, biseau clair en haut et sombre en bas, grain de la pierre, mousse légère au pied des pierres grises). Textures calculées une seule fois à partir d'un bruit déterministe, puis gardées en cache : rien n'est recalculé pendant la partie. Dialogue, panneaux et commandes du combat, pause, choix, consignes et compteur d'éclats sont des dalles d'ardoise ; les boutons au doigt sont des galets d'ardoise.
+- **Écran titre** (`scripts/hud/Stele.gd`) : une stèle runique au sommet arrondi, plantée au milieu du paysage peint ; le nom y est gravé, une bande de runes du futhark court le long du bord, un éclair est gravé entre le nom et les boutons. La liste des chapitres change la stèle en mur de dalles.
+- **Lettrage** : Uncial Antiqua (titres, noms, boutons) et Alegreya Sans (textes longs), licence OFL, embarquées dans `fonts/` avec leur licence.
+- **Palette** : ardoise de nuit `#1C2A44`, éclair `#F2D43D`, pierre `#8C96A3`, craie `#E9E4D6`.
+- **Verbe** : « Graver » remplace « Jouer » (on grave sa saga).
+- **Mouvement au repos** : les runes de la stèle s'allument et s'éteignent lentement, comme sous un orage lointain, et un éclair du ciel les ravive un instant (une boucle sur l'opacité d'un calque, rien n'est redessiné). Avec `--mouvement-reduit`, elles restent allumées, immobiles. En partie, tout l'habillage est statique.
+- Tests : `tests/unit/test_scene_pierre.gd` (pierre déterministe, coins taillés, contrastes mesurés sur le vrai grain, polices et licences, stèle qui ne capte pas le doigt, boutons sertis dans la stèle, verbe, cibles de 44 dp, sélection marquée par la forme, mouvement réduit) ; `test_palette.gd` mesure les textes sur le pixel le plus clair de l'ardoise.
 
 ## Équilibrage
 Le combat du pont a été réglé en simulant 2 400 parties (`tools/sim_combat.py`) : environ 99 % de victoires en jouant bien, environ 90 % en jouant au hasard une fois sur trois, pour une durée d'une minute et demie à deux minutes.
