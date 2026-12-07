@@ -1,5 +1,7 @@
 extends Control
-## Écran titre.
+## Écran titre : une stèle runique plantée dans le paysage peint (Stele). Le nom du jeu y est
+## gravé, les choix sont des pierres serties (BoutonAction). La liste des chapitres change la
+## stèle en mur de dalles.
 
 var main: Main
 var args := {}
@@ -9,6 +11,7 @@ var bg: TextureRect
 var logo: Label
 var sub: Label
 var chap_titre: Label
+var stele: Stele
 ## Textes des boutons (lus par les tests) et boutons eux-mêmes, dans l'ordre de `entries`.
 var items: Array[Label] = []
 var boutons: Array[BoutonAction] = []
@@ -24,8 +27,13 @@ const CHAPTERS := ["I · 1  Le village des Plumes", "I · 2  Le convoi", "I · 3
 ## de 44 dp de haut au moins, en dessous.
 const PRINCIPAL := Vector2(500, 104)
 const CENTRE_PRINCIPAL := 0.735
-const DISCRET := Vector2(270, 90)
+const DISCRET := Vector2(250, 90)
 const CHAPITRE := Vector2(540, 88)
+## Verbe du monde du jeu à la place de « Jouer » : on grave sa saga dans la pierre.
+const VERBE := "Graver"
+## Stèle (largeur, haut) et mur des chapitres (largeur, haut), en pixels de la vue.
+const STELE := Vector2(600, 22)
+const MUR := Vector2(1224, 6)
 var t := 0.0
 var next_flash := 2.0
 var hint: Label
@@ -46,23 +54,23 @@ func _ready() -> void:
 		add_child(bg)
 	var vignette := _vignette(); add_child(vignette)
 	var rain := Rain.new(); rain.alpha = 0.25; add_child(rain)
-	logo = Game.label("KEVENFALL", 120, Game.GOLD, Game.font_title, 0)
-	logo.add_theme_constant_override("outline_size", 18)
-	logo.add_theme_color_override("font_outline_color", Color(0.05, 0.03, 0.12, 0.9))
-	logo.add_theme_color_override("font_shadow_color", Color(0.37, 0.9, 1.0, 0.55))
-	logo.add_theme_constant_override("shadow_offset_x", 0)
-	logo.add_theme_constant_override("shadow_offset_y", 0)
-	logo.add_theme_constant_override("shadow_outline_size", 34)
+	stele = Stele.new()
+	add_child(stele)
+	_poser_stele(false)
+	logo = Game.label("KEVENFALL", 76, Pierre.NUIT, Game.font_title)
+	_graver(logo, 3)
 	logo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	logo.set_anchors_preset(Control.PRESET_CENTER_TOP); logo.position = Vector2(-460, 70); logo.size = Vector2(920, 160)
+	logo.set_anchors_preset(Control.PRESET_CENTER_TOP); logo.position = Vector2(-280, 132); logo.size = Vector2(560, 100)
 	add_child(logo)
-	sub = Game.label("L'Oiseau d'Orage  ·  La Tortue-Montagne", 30, Color(0.85, 0.92, 1.0), Game.font_title, 8)
+	sub = Game.label("L'Oiseau d'Orage  ·  La Tortue-Montagne", 22, Pierre.NUIT, Game.font_title)
+	_graver(sub, 1)
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	sub.set_anchors_preset(Control.PRESET_CENTER_TOP); sub.position = Vector2(-460, 225); sub.size = Vector2(920, 40)
+	sub.set_anchors_preset(Control.PRESET_CENTER_TOP); sub.position = Vector2(-280, 236); sub.size = Vector2(560, 34)
 	add_child(sub)
-	chap_titre = Game.label("Chapitres", 40, Game.GOLD, Game.font_title, 10)
+	chap_titre = Game.label("Chapitres", 40, Pierre.NUIT, Game.font_title)
+	_graver(chap_titre, 2)
 	chap_titre.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	chap_titre.set_anchors_preset(Control.PRESET_CENTER_TOP); chap_titre.position = Vector2(-300, 22); chap_titre.size = Vector2(600, 56)
+	chap_titre.set_anchors_preset(Control.PRESET_CENTER_TOP); chap_titre.position = Vector2(-300, 40); chap_titre.size = Vector2(600, 54)
 	chap_titre.visible = false
 	add_child(chap_titre)
 	menu_root = Control.new(); menu_root.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -70,11 +78,11 @@ func _ready() -> void:
 	add_child(menu_root)
 	_set_menu(_main_menu())
 	# Aide au clavier, discrète, en haut à gauche (inutile au doigt : tout se touche).
-	hint = Game.label(Game.keys("↑ ↓ pour choisir  ·  Entrée pour valider"), 18, Color(0.85, 0.9, 1.0, 0.85), Game.font_body, 6)
+	hint = Game.label(Game.keys("↑ ↓ pour choisir  ·  Entrée pour valider"), 18, Pierre.CRAIE, Game.font_body, 6)
 	hint.position = Vector2(24, 18); hint.size = Vector2(600, 30)
 	hint.visible = not TouchControls.voulues()
 	add_child(hint)
-	var ver := Game.label("Kevenfall · v" + Game.version(), 16, Color(0.85, 0.9, 1.0, 0.8), Game.font_body, 6)
+	var ver := Game.label("Kevenfall · v" + Game.version(), 16, Pierre.CRAIE, Game.font_body, 6)
 	ver.set_anchors_preset(Control.PRESET_TOP_RIGHT); ver.position = Vector2(-220, 18); ver.size = Vector2(200, 26)
 	ver.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	add_child(ver)
@@ -86,6 +94,22 @@ func _ready() -> void:
 
 func _on_resize() -> void:
 	size = get_viewport_rect().size
+
+## Lettres creusées dans la stèle : une arête de lumière sous chaque trait.
+func _graver(l: Label, prof: int) -> void:
+	l.add_theme_color_override("font_shadow_color", Color(Pierre.CRAIE, 0.5))
+	l.add_theme_constant_override("shadow_offset_x", 0)
+	l.add_theme_constant_override("shadow_offset_y", prof)
+
+
+## La stèle (menu principal) ou le mur de dalles (chapitres), centrés, plantés dans le sol.
+func _poser_stele(mur: bool) -> void:
+	var cadre := MUR if mur else STELE
+	stele.mur = mur
+	stele.anchor_left = 0.5; stele.anchor_right = 0.5; stele.anchor_top = 0.0; stele.anchor_bottom = 1.0
+	stele.offset_left = -cadre.x / 2.0; stele.offset_right = cadre.x / 2.0
+	stele.offset_top = cadre.y; stele.offset_bottom = 0.0
+
 
 func _vignette() -> TextureRect:
 	var g := Gradient.new()
@@ -99,7 +123,7 @@ func _vignette() -> TextureRect:
 ## Texte affiché sur le bouton d'une entrée (l'entrée elle-même reste l'identifiant du choix).
 func _texte(e: String, i: int) -> String:
 	if i == 0 and e == "Nouvelle partie" and entries != CHAPTERS:
-		return "Jouer"   # nouveau joueur : un seul gros bouton, un seul mot
+		return VERBE   # nouveau joueur : un seul gros bouton, un seul mot
 	return e
 
 ## Sous-titre du bouton « Continuer » : le chapitre où l'on reprend.
@@ -114,6 +138,7 @@ func _set_menu(list: Array) -> void:
 	boutons.clear(); items.clear(); entries = list; sel = 0
 	var chapitres := list == CHAPTERS
 	logo.visible = not chapitres; sub.visible = not chapitres; chap_titre.visible = chapitres
+	_poser_stele(chapitres)
 	for i in list.size():
 		var e: String = list[i]
 		var b: BoutonAction
@@ -148,7 +173,7 @@ func _placer(b: BoutonAction, i: int, n: int, chapitres: bool) -> void:
 	else:
 		taille = DISCRET
 		var k := n - 1
-		centre = Vector2((i - 1 - (k - 1) / 2.0) * (DISCRET.x + 20.0), PRINCIPAL.y / 2.0 + 12.0 + DISCRET.y / 2.0)
+		centre = Vector2((i - 1 - (k - 1) / 2.0) * (DISCRET.x + 16.0), PRINCIPAL.y / 2.0 + 12.0 + DISCRET.y / 2.0)
 	b.anchor_left = 0.5; b.anchor_right = 0.5; b.anchor_top = ancre_y; b.anchor_bottom = ancre_y
 	b.offset_left = centre.x - taille.x / 2.0; b.offset_right = centre.x + taille.x / 2.0
 	b.offset_top = centre.y - taille.y / 2.0; b.offset_bottom = centre.y + taille.y / 2.0
@@ -159,11 +184,11 @@ func _refresh() -> void:
 
 func _process(delta: float) -> void:
 	t += delta
-	logo.modulate = Color(1, 1, 1, 1).lerp(Color(1.2, 1.2, 1.3), 0.5 + 0.5 * sin(t * 2.0))
 	next_flash -= delta
 	var f: float = sky_mat.get_shader_parameter("flash") if sky_mat.get_shader_parameter("flash") != null else 0.0
 	sky_mat.set_shader_parameter("flash", max(0.0, f - delta * 2.5))
 	if bg: bg.modulate = Color(1, 1, 1).lerp(Color(1.6, 1.6, 1.9), clampf(f, 0.0, 1.0) * 0.5)
+	stele.eclair(f)   # l'éclair ravive un instant les runes de la stèle
 	if next_flash <= 0.0:
 		next_flash = randf_range(4.0, 9.0)
 		sky_mat.set_shader_parameter("flash", 1.0)
