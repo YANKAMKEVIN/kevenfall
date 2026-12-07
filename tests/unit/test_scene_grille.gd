@@ -39,7 +39,7 @@ func test_accueil_un_seul_gros_bouton() -> void:
 	var b: BoutonAction = t.boutons[0]
 	var r := b.get_global_rect()
 	assert_true(b.principal, "le premier choix est le gros bouton")
-	assert_eq(b.label.text.replace("◆", "").strip_edges(), "Jouer", "nouveau joueur : « Jouer »")
+	assert_eq(b.label.text, t.VERBE, "nouveau joueur : le verbe du jeu, « %s »" % t.VERBE)
 	assert_true(_dp(r).x >= 240.0 and _dp(r).y >= 52.0, "au moins 240 × 52 dp (%s dp)" % _dp(r))
 	assert_between(r.get_center().y / vue.y, 0.72, 0.79, "centré entre 72 et 79 % de la hauteur")
 	assert_between(r.get_center().x / vue.x, 0.49, 0.51, "centré en largeur")
@@ -47,11 +47,15 @@ func test_accueil_un_seul_gros_bouton() -> void:
 		assert_false(d.principal, "« %s » est discret" % d.texte)
 		assert_true(_dp(d.get_global_rect()).y >= 44.0, "« %s » : 44 dp de haut au moins" % d.texte)
 		assert_true(d.get_global_rect().position.y >= r.end.y, "« %s » sous le gros bouton" % d.texte)
-	# Une seule couleur d'action, lisible : encre sur or.
-	var fond: Color = b.get_theme_stylebox("panel").bg_color
+	# Une seule couleur d'action, lisible : lettres d'éclair sur ardoise de nuit, mesurées sur le
+	# pixel le plus clair du vrai grain de la pierre.
 	var texte: Color = b.label.get_theme_color("font_color")
-	assert_eq(fond, Game.GOLD, "couleur d'action : l'or")
-	assert_true(Vision.contraste(texte, fond) >= 4.5, "texte du bouton à 4,5:1 au moins (%.1f)" % Vision.contraste(texte, fond))
+	assert_eq(b.fond(), Pierre.NUIT, "pierre d'action : l'ardoise de nuit")
+	assert_eq(texte, Game.GOLD, "lettres d'action : l'éclair")
+	var clair: Color = Pierre.extremes(b.sorte())[0]
+	assert_true(Vision.contraste(texte, clair) >= 4.5, "texte du bouton à 4,5:1 au moins (%.1f)" % Vision.contraste(texte, clair))
+	for d: BoutonAction in t.boutons.slice(1):
+		assert_ne(d.fond(), b.fond(), "« %s » n'a pas la pierre d'action" % d.texte)
 	assert_true(b.label.get_theme_font_size("font_size") * DP >= 20.0, "texte du bouton d'au moins 20 sp")
 
 

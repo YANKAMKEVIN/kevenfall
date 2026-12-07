@@ -16,9 +16,10 @@ func test_sans_sauvegarde_pas_de_continuer() -> void:
 	var t := await _title()
 	assert_eq(t.entries, t.MAIN_MENU, "menu sans sauvegarde")
 	assert_eq(t.items.size(), 3, "trois entrées affichées")
-	# Nouveau joueur : le gros bouton dit simplement « Jouer » (c'est l'entrée « Nouvelle partie »).
-	assert_true(t.items[0].text.contains("Jouer"), "la première entrée est sélectionnée (%s)" % t.items[0].text)
-	assert_true(t.items[0].text.begins_with("◆"), "la sélection est marquée")
+	# Nouveau joueur : le gros bouton dit simplement le verbe du jeu, « Graver » (c'est l'entrée
+	# « Nouvelle partie »).
+	assert_eq(t.items[0].text, t.VERBE, "le gros bouton dit « %s » (%s)" % [t.VERBE, t.items[0].text])
+	assert_true(t.boutons[0].choisi and t.boutons[0].marque(), "la sélection est marquée (rainure et encoches)")
 
 
 func test_avec_sauvegarde_continuer_en_premier() -> void:
@@ -52,8 +53,8 @@ func test_navigation_haut_bas_boucle() -> void:
 	assert_eq(t.sel, 0, "après la dernière, retour à la première")
 	tap(t, "ui_up")
 	assert_eq(t.sel, 2, "haut depuis la première : la dernière")
-	assert_true(t.items[2].text.begins_with("◆"), "la sélection suit")
-	assert_false(t.items[0].text.begins_with("◆"), "l'ancienne sélection est démarquée")
+	assert_true(t.boutons[2].marque(), "la sélection suit")
+	assert_false(t.boutons[0].marque(), "l'ancienne sélection est démarquée")
 
 
 func test_appuis_ignores_au_demarrage() -> void:
