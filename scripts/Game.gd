@@ -1,9 +1,9 @@
 extends Node
 ## État global de la tranche + sons + utilitaires visuels.
 
-const GOLD := Color("ffd35a")
+const GOLD := Color("f2d43d")   # l'éclair (Pierre.ECLAIR) : la seule couleur d'action
 const CYAN := Color("5ee7ff")
-const INK := Color("0b0a1f")
+const INK := Color("1c2a44")    # ardoise de nuit (Pierre.NUIT)
 const PLUM := Color("3a1f4f")
 const STONE := Color("c9a46a")
 
@@ -33,14 +33,11 @@ func _ready() -> void:
 	amb_player = AudioStreamPlayer.new(); add_child(amb_player)
 	for i in 8:
 		var p := AudioStreamPlayer.new(); add_child(p); _sfx.append(p)
-	var cin: FontFile = load("res://fonts/Cinzel.ttf")
-	var nun: FontFile = load("res://fonts/Nunito.ttf")
-	font_title = FontVariation.new(); font_title.base_font = cin
-	font_title.variation_opentype = {"wght": 800}
-	font_body = FontVariation.new(); font_body.base_font = nun
-	font_body.variation_opentype = {"wght": 500}
-	font_bold = FontVariation.new(); font_bold.base_font = nun
-	font_bold.variation_opentype = {"wght": 800}
+	# Lettrage : Uncial Antiqua (titres, noms, boutons gravés) et Alegreya Sans (textes longs),
+	# toutes deux sous licence OFL (fonts/*-OFL.txt).
+	font_title = FontVariation.new(); font_title.base_font = load("res://fonts/UncialAntiqua-Regular.ttf")
+	font_body = FontVariation.new(); font_body.base_font = load("res://fonts/AlegreyaSans-Medium.ttf")
+	font_bold = FontVariation.new(); font_bold.base_font = load("res://fonts/AlegreyaSans-Bold.ttf")
 	var g := Gradient.new()
 	g.set_color(0, Color(1, 1, 1, 1)); g.set_color(1, Color(1, 1, 1, 0))
 	g.add_point(0.35, Color(1, 1, 1, 0.45))
